@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>William Meynardie &mdash; Research</title>
+<meta name="description" content="JWST/NIRSpec spectroscopy of the widely separated substellar companion Ross 458 C, with an interactive spectrum viewer." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Karla:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Michroma&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --void:#04050d;
+  --surface:#0a0d1e;
+  --panel:rgba(255,255,255,.045);
+  --line:rgba(255,255,255,.10);
+  --line-soft:rgba(255,255,255,.06);
+
+  --ink:#eef1fb;
+  --ink-2:#b9c0d8;
+  --ink-3:#7d86a4;
+
+  --amber:#ffb35c;
+  --cyan:#7fd7ff;
+  --violet:#a98cff;
+  --rose:#ff8f9e;
+
+  /* validated categorical slots (dark, surface #0a0d1e, all-pairs) */
+  --s1:#3987e5;
+  --s2:#d95926;
+  --s3:#9f16b4;
+
+  --data:#e4e9f7;      /* the observed spectrum: neutral ink, not a category */
+  --maxw:1320px;
+  --ease:cubic-bezier(.22,.8,.26,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--void);color:var(--ink);
+  font-family:"Karla",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+h1,h2,h3{font-family:"Michroma","Karla",sans-serif;font-weight:400;line-height:1.3;letter-spacing:0;margin:0}
+img{max-width:100%;display:block}
+
+/* backdrop */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+#stars{display:block;width:100%;height:100%}
+.nebula{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(58vw 50vh at 12% 6%, rgba(169,140,255,.13), transparent 62%),
+    radial-gradient(50vw 46vh at 88% 18%, rgba(127,215,255,.10), transparent 60%);
+  filter:blur(8px);
+}
+
+/* top bar */
+#topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.85rem clamp(1rem,4vw,2.25rem);
+  background:rgba(4,5,13,.78);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+#topbar .mark{font-family:"Figtree",sans-serif;font-weight:700;font-size:.95rem;text-decoration:none;color:var(--ink)}
+#topbar .mark span{color:var(--amber)}
+#topbar nav{display:flex;gap:clamp(.6rem,2vw,1.6rem);flex-wrap:wrap;min-width:0}
+#topbar nav a{
+  text-decoration:none;color:var(--ink-3);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;
+  padding:.25rem 0;position:relative;transition:color .25s
+}
+#topbar nav a.current{color:var(--ink)}
+#topbar nav a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--amber);transition:right .3s var(--ease)}
+/* per-section accent, matching that page's planet color on the home orbit */
+#topbar nav a[href="index.html"]::after{background:#fff}
+#topbar nav a[href="publications.html"]::after{background:var(--cyan)}
+#topbar nav a[href="../William_Meynardie_CV.pdf"]::after{background:var(--violet)}
+#topbar nav a[href="contact.html"]::after{background:var(--rose)}
+#topbar nav a.current::after,#topbar nav a:hover::after{right:0}
+#topbar nav a:hover{color:var(--ink)}
+@media (max-width:820px){
+  #topbar{gap:.8rem}
+  #topbar .mark{font-size:.82rem;white-space:nowrap}
+  #topbar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.95rem}
+  #topbar nav::-webkit-scrollbar{display:none}
+  #topbar nav a{font-size:.71rem;white-space:nowrap}
+}
+
+main{position:relative;z-index:10}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1.1rem,5vw,2rem)}
+
+/* page head */
+.pagehead{padding-top:clamp(3rem,9vh,5.5rem);padding-bottom:clamp(1.5rem,4vh,2.5rem)}
+.pagehead .eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.9rem}
+.pagehead h1{font-size:clamp(2.1rem,6vw,3.4rem)}
+.pagehead h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,var(--amber),#ffd9a8 45%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.pagehead p.lede{color:var(--ink-2);max-width:64ch;margin:1.1rem 0 0;font-size:1.03rem}
+
+/* key numbers — a flat ledger strip instead of rounded stat cards */
+.stats{
+  display:flex;flex-wrap:wrap;margin-top:1.8rem;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.stat{
+  display:flex;flex-direction:column-reverse;
+  padding:.75rem 1.3rem;min-width:120px;
+  border-left:1px solid var(--line-soft);
+}
+.stat:first-child{border-left:none}
+.stat .v{font-family:"Michroma",sans-serif;font-weight:400;font-size:1rem;color:var(--ink)}
+.stat .v small{font-size:.64rem;color:var(--ink-3);font-weight:400;font-family:"Michroma",sans-serif}
+.stat .k{font-family:"Michroma",sans-serif;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.3rem}
+
+section.band{padding:clamp(2.5rem,6vh,4rem) 0}
+
+/* ============================================================
+   Project layout + sidebar
+   ============================================================ */
+.layout{
+  display:grid;grid-template-columns:214px minmax(0,1fr);min-width:0;
+  gap:clamp(1.5rem,4vw,3rem);align-items:start;
+  padding-bottom:2rem;
+}
+.projnav{position:sticky;top:calc(var(--topbar-h,56px) + 26px);align-self:start}
+.projnav h2{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:.9rem;padding-left:.8rem}
+.projnav ol{list-style:none;margin:0;padding:0;display:grid;gap:.15rem;min-width:0}
+.projnav a{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.6rem .8rem;border-radius:11px;
+  text-decoration:none;color:var(--ink-3);font-size:.92rem;
+  border:1px solid transparent;
+  transition:color .25s,background .25s,border-color .25s;
+}
+.projnav a:hover{color:var(--ink-2);background:rgba(255,255,255,.04)}
+.projnav a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.projnav .dot{
+  width:10px;height:10px;border-radius:50%;flex:0 0 auto;
+  background:rgba(255,255,255,.20);
+  transition:background .3s,box-shadow .3s,transform .3s var(--ease);
+}
+.projnav .num{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--ink-3);margin-left:auto;opacity:.7}
+.projnav a[aria-current="true"]{color:#fff;background:rgba(255,255,255,.06);border-color:var(--line)}
+.projnav a[aria-current="true"] .dot{background:var(--amber);box-shadow:0 0 12px -1px var(--amber);transform:scale(1.2)}
+
+.project{scroll-margin-top:calc(var(--topbar-h,56px) + 30px)}
+.project + .project{border-top:1px solid var(--line-soft);margin-top:clamp(2.5rem,7vh,4.5rem);padding-top:clamp(2.5rem,7vh,4.5rem)}
+.project .title{font-size:clamp(1.55rem,3.6vw,2.35rem);margin-bottom:.9rem}
+.project .title em{
+  font-style:normal;
+  background:linear-gradient(100deg,var(--amber),#ffd9a8 45%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.project .lede{color:var(--ink-2);max-width:64ch;margin:0;font-size:1.02rem}
+.subsection{margin-top:clamp(1.8rem,4vh,2.6rem)}
+
+/* an empty slot, honestly labelled */
+.stub{
+  border:1px dashed var(--line);border-radius:18px;
+  background:rgba(255,255,255,.02);
+  padding:clamp(1.6rem,4vw,2.6rem);
+  display:grid;gap:.7rem;place-items:start;
+}
+.stub .tag{
+  font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(255,179,92,.35);border-radius:999px;padding:.22rem .7rem;
+}
+.stub p{color:var(--ink-3);margin:0;max-width:58ch}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1.6rem,4vw,3rem);align-items:start}
+.prose p{color:var(--ink-2);margin:0 0 1.05rem;max-width:62ch}
+.prose strong{color:var(--ink);font-weight:500}
+.prose a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(127,215,255,.35)}
+.prose a:hover{color:#fff;border-bottom-color:#fff}
+.figure{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.figure img{width:100%}
+.figure figcaption{font-size:.78rem;color:var(--ink-3);padding:.7rem .95rem;border-top:1px solid var(--line-soft)}
+
+/* ============================================================
+   Spectrum viewer
+   ============================================================ */
+.viz-root{
+  border-radius:18px;
+  background:transparent;
+  padding:clamp(1rem,2.6vw,1.6rem);
+}
+.viz-head{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between;align-items:flex-start;margin-bottom:1.1rem}
+.viz-head h2{font-size:clamp(1.1rem,2.4vw,1.4rem)}
+.viz-head .sub{font-size:.82rem;color:var(--ink-3);margin:.35rem 0 0;max-width:60ch}
+
+.controls{display:flex;flex-wrap:wrap;gap:.55rem 1.4rem;align-items:center;margin-bottom:.9rem}
+.ctl-group{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.ctl-label{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-right:.15rem}
+.chip{
+  font-family:"Karla",sans-serif;font-size:.76rem;color:var(--ink-2);
+  border:1px solid var(--line);border-radius:999px;background:transparent;
+  padding:.3rem .75rem;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.42rem;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.chip:hover{color:var(--ink);border-color:rgba(255,255,255,.24)}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{color:#fff;border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.08)}
+.chip .sw{width:9px;height:9px;border-radius:2px;background:currentColor;opacity:.5}
+.chip[aria-pressed="true"] .sw,.chip[aria-checked="true"] .sw{opacity:1}
+.chip:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chip.sm{font-size:.72rem;padding:.26rem .6rem}
+
+.plotwrap{position:relative;width:100%;aspect-ratio:16/8;min-height:300px;touch-action:none}
+@media (max-width:720px){.plotwrap{aspect-ratio:4/3.4}}
+.plotwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#overlay{cursor:crosshair}
+
+.tip{
+  position:absolute;z-index:5;pointer-events:none;
+  background:rgba(6,8,20,.96);border:1px solid var(--line);
+  border-radius:10px;padding:.55rem .7rem;
+  font-size:.76rem;color:var(--ink-2);
+  box-shadow:0 10px 30px -12px #000;
+  opacity:0;transition:opacity .12s;
+  min-width:168px;
+}
+.tip.on{opacity:1}
+.tip .lam{font-family:"Figtree",sans-serif;color:#fff;font-size:.92rem;margin-bottom:.2rem}
+.tip .row{display:flex;justify-content:space-between;gap:1rem}
+.tip .row b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink)}
+.tip .unit{margin-top:.35rem;color:var(--ink-3);font-size:.68rem}
+.tip .band{margin-top:.4rem;padding-top:.35rem;border-top:1px solid var(--line-soft);color:var(--amber);font-size:.73rem}
+
+.viz-foot{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;justify-content:space-between;align-items:center;margin-top:.9rem}
+.hint{font-size:.74rem;color:var(--ink-3)}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.76rem;color:var(--ink-2)}
+.legend .item{display:inline-flex;align-items:center;gap:.4rem}
+.legend .key{width:16px;height:3px;border-radius:2px;background:var(--data)}
+
+table.dataview{
+  width:100%;border-collapse:collapse;margin-top:1rem;font-size:.78rem;
+  font-family:"IBM Plex Mono",monospace;color:var(--ink-2);
+}
+table.dataview th,table.dataview td{padding:.35rem .6rem;border-bottom:1px solid var(--line-soft);text-align:right}
+table.dataview th{color:var(--ink-3);font-weight:500;text-align:right;font-family:"Karla",sans-serif;letter-spacing:.06em;font-size:.72rem}
+table.dataview th:first-child,table.dataview td:first-child{text-align:left}
+.tablebox{max-height:320px;overflow:auto;border:1px solid var(--line-soft);border-radius:12px;padding:0 .6rem .4rem;margin-top:1rem}
+.tablebox[hidden]{display:none}
+
+/* ============================================================
+   Demographics — dual-range sliders + results
+   ============================================================ */
+.rangegrid{display:grid;gap:1.3rem;margin-bottom:1.1rem}
+.rangerow-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
+.rangerow-head .ctl-label{margin:0}
+.rangeval{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--ink-2)}
+.dualslider{position:relative;height:28px}
+.dualslider .track{position:absolute;left:0;right:0;top:50%;height:4px;border-radius:2px;background:rgba(255,255,255,.14);transform:translateY(-50%)}
+.dualslider .track-fill{position:absolute;top:50%;height:4px;border-radius:2px;background:var(--amber);transform:translateY(-50%)}
+.dualslider input[type=range]{
+  position:absolute;left:0;top:0;width:100%;height:28px;margin:0;
+  -webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;
+}
+.dualslider input[type=range]::-webkit-slider-runnable-track{height:28px;background:transparent}
+.dualslider input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;
+  background:#0a0d1e;border:2px solid var(--amber);cursor:pointer;margin-top:6px;
+  box-shadow:0 0 0 3px rgba(4,5,13,.6);
+}
+.dualslider input[type=range]::-moz-range-track{background:transparent;border:none}
+.dualslider input[type=range]::-moz-range-thumb{
+  pointer-events:auto;width:16px;height:16px;border-radius:50%;
+  background:#0a0d1e;border:2px solid var(--amber);cursor:pointer;
+}
+.dualslider input[type=range].top{z-index:3}
+.numrow{display:flex;gap:1rem;margin-top:.6rem}
+.numrow label{display:flex;align-items:center;gap:.5rem;font-size:.74rem;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.numrow input[type=number]{
+  width:88px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:.82rem;padding:.3rem .5rem;
+}
+.numrow input[type=number]:focus{outline:2px solid var(--amber);outline-offset:1px}
+.submit-row{display:flex;justify-content:flex-end;margin-top:.4rem}
+.btn-submit{
+  font-family:"Figtree",sans-serif;font-size:.86rem;font-weight:700;color:#04050d;
+  background:linear-gradient(100deg,var(--amber),#ffd9a8);border:none;border-radius:999px;
+  padding:.6rem 1.5rem;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s;
+}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(255,179,92,.6)}
+.btn-submit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* a single bar whose orange/blue split reflects the gas-giant:brown-dwarf ratio */
+.yield-bar{display:flex;height:3px;overflow:hidden;margin-top:1.3rem}
+.yield-bar .seg{height:100%}
+.yield-bar .seg.pl{background:var(--amber);width:50%}
+.yield-bar .seg.bd{background:var(--cyan);width:50%}
+
+.result-stats{
+  display:flex;flex-wrap:wrap;margin:0 0 1.3rem;
+  border-bottom:1px solid var(--line);
+}
+.result-stat{
+  flex:1 1 220px;padding:.9rem 1.3rem;
+  border-left:1px solid var(--line-soft);
+}
+.result-stat:first-child{border-left:none}
+.result-stat .k{font-family:"Michroma",sans-serif;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.5rem}
+.result-stat .v{font-family:"Michroma",sans-serif;font-weight:400;font-size:1.15rem;color:var(--ink);display:flex;align-items:center}
+/* +/- stacked directly on top of each other, immediately after the median */
+.errstack{display:inline-flex;flex-direction:column;justify-content:center;margin-left:.3em;font-size:.56em;line-height:1.15;color:var(--ink-3)}
+.errstack span{display:block}
+.result-note{font-size:.76rem;color:var(--ink-3);margin-top:.7rem}
+.result-note .flag{color:var(--amber)}
+
+/* footer */
+footer{
+  position:relative;z-index:10;border-top:1px solid var(--line-soft);
+  background:linear-gradient(180deg,transparent,rgba(10,13,30,.75));
+  padding:clamp(2.5rem,6vh,4rem) 0 2rem;margin-top:3rem;
+}
+.foot-grid{display:flex;flex-wrap:wrap;gap:2rem 3rem;justify-content:space-between}
+.foot-grid h3{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:.9rem}
+.foot-links{display:grid;gap:.45rem}
+.foot-links a{text-decoration:none;color:var(--ink-2);font-size:.92rem;transition:color .25s,padding-left .25s var(--ease)}
+.foot-links a:hover{color:var(--amber);padding-left:.3rem}
+/* per-section accent, matching that page's planet color on the home orbit */
+.foot-links a[href="index.html"]:hover{color:#fff}
+.foot-links a[href="publications.html"]:hover{color:var(--cyan)}
+.foot-links a[href="../William_Meynardie_CV.pdf"]:hover{color:var(--violet)}
+.foot-links a[href="contact.html"]:hover{color:var(--rose)}
+.socials{display:flex;gap:.6rem}
+.socials a{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;color:var(--ink-2);transition:all .25s var(--ease)}
+.socials a:hover{color:#fff;border-color:var(--amber);background:rgba(255,179,92,.12);transform:translateY(-3px)}
+/* match each account's own accent color on the Contact page's "Elsewhere" cards */
+.socials a[aria-label="Email"]:hover{border-color:#fff;background:rgba(255,255,255,.12)}
+.socials a[aria-label="Bluesky"]:hover{border-color:var(--cyan);background:rgba(127,215,255,.12)}
+.socials a[aria-label="GitHub"]:hover{border-color:var(--violet);background:rgba(169,140,255,.12)}
+.socials a[aria-label="LinkedIn"]:hover{border-color:#3987e5;background:rgba(57,135,229,.12)}
+.socials svg{width:17px;height:17px;fill:currentColor}
+.copyright{margin-top:2.4rem;padding-top:1.2rem;border-top:1px solid var(--line-soft);display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.76rem;color:var(--ink-3)}
+.site-toggle{margin-top:1.4rem;display:flex;justify-content:center}
+.site-toggle a{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-size:.82rem;text-decoration:none;transition:color .25s,border-color .25s,background .25s,transform .25s var(--ease)}
+.site-toggle a:hover{color:#fff;border-color:var(--amber);background:rgba(255,179,92,.12);transform:translateY(-2px)}
+
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .projnav{
+    position:sticky;top:var(--topbar-h,56px);z-index:30;
+    background:transparent;
+    padding:.55rem 0;margin-bottom:.5rem;
+  }
+  /* the bar itself stays only as wide as .wrap, so the pinned backdrop is a
+     full-bleed pseudo-element behind it rather than the element's own background */
+  .projnav::before{
+    content:"";
+    position:absolute;top:0;bottom:0;left:50%;width:100vw;
+    transform:translateX(-50%);
+    background:transparent;border-bottom:1px solid transparent;
+    transition:background .25s,border-color .25s;
+    z-index:-1;
+  }
+  .projnav.pinned::before{
+    background:rgba(4,5,13,.88);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom-color:var(--line-soft);
+  }
+  .projnav h2{display:none}
+  .projnav ol{grid-auto-flow:column;justify-content:start;gap:.45rem;overflow-x:auto;scrollbar-width:none}
+  .projnav ol::-webkit-scrollbar{display:none}
+  .projnav a{border:1px solid var(--line);border-radius:999px;padding:.34rem .8rem;font-size:.8rem;white-space:nowrap}
+  .projnav .num{display:none}
+  .project{scroll-margin-top:calc(var(--sticky-h,112px) + 18px)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>
+/* data-palette mirrors --s1/--s2/--s3 so this never has to be hand-edited
+   in step with the CSS variables above */
+(function(){
+  var cs = getComputedStyle(document.body);
+  var vals = ["--s1","--s2","--s3"].map(function(v){ return cs.getPropertyValue(v).trim(); });
+  document.body.setAttribute("data-palette", vals.join(","));
+})();
+</script>
+
+<div id="sky"><canvas id="stars"></canvas></div>
+<div class="nebula"></div>
+
+<header id="topbar">
+  <a class="mark" href="index.html">W<span>.</span>W<span>.</span> Meynardie</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="research.html" class="current">Research</a>
+    <a href="publications.html">Publications</a>
+    <a href="../William_Meynardie_CV.pdf">CV</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap pagehead">
+    <div class="eyebrow">Research</div>
+  </div>
+
+  <div class="wrap layout">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="projnav">
+      <h2>Projects</h2>
+      <nav aria-label="Projects">
+        <ol>
+          <li><a href="#ross458c" data-jump><span class="dot"></span>Ross 458 C<span class="num">01</span></a></li>
+          <li><a href="#demographics" data-jump><span class="dot"></span>Demographics<span class="num">02</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <div class="projects">
+
+      <!-- ===================== PROJECT 01 ===================== -->
+      <section class="project" id="ross458c" aria-labelledby="ross458c-title">
+        <h2 class="title" id="ross458c-title">Ross 458 C</h2>
+        <div class="prose">
+          <p>
+            Ross&nbsp;458&nbsp;C is a widely separated planetary mass companion at a distance of 1100 AU from its host
+										binary, Ross&nbsp;458&nbsp;AB. We obtained high-resolution (R∼2700) emission spectra of Ross&nbsp;458&nbsp;C with JWST NIRSpec
+										Fixed Slit in F070LP, F100LP, and F170LP filters. We fit these spectra to the <strong>Sonora Bobcat</strong>, <strong>Sonora
+										Elf Owl</strong>, and <strong>ExoREM</strong> forward models, and we retrieved atmospheric properties using the <strong>POSEIDON</strong>
+										retrieval code. The forward model grids preferred enhanced metallicity relative to the host, while the
+										retrieval preferred a metallicity consistent with the host within 1σ. The retrieval provided a much better
+										fit to the spectrum, so we inferred that Ross&nbsp;458&nbsp;C likely formed through fragmentation of the molecular 
+										cloud that formed its host.
+          </p>
+          <p style="margin-top:1.6rem">
+            <a href="https://ui.adsabs.harvard.edu/abs/2025arXiv250922803M/abstract" target="_blank" rel="noopener noreferrer">Read the paper &mdash; ApJ, November 2025</a>
+          </p>
+        </div>
+
+        
+
+        <div class="subsection">
+  <!-- ===================== SPECTRUM ===================== -->
+    <div class="viz-root">
+      <div class="viz-head">
+        <div>
+          <h2>JWST/NIRSpec Emission Spectrum</h2>
+          <p class="sub">
+            Drag across the plot to zoom &mdash; the flux
+            axis rescales to whatever you select. Download the csv to play with the data yourself!
+          </p>
+        </div>
+        <div class="stats" style="margin-top:0">
+          <div class="stat"><div class="v">1100 <small>AU</small></div><div class="k">Separation</div></div>
+          <div class="stat"><div class="v">0.6 <small>M<sub>&#9737;</sub></small></div><div class="k">Primary mass</div></div>
+          <div class="stat"><div class="v">8.2 <small>M<sub>J</sub></small></div><div class="k">Companion mass</div></div>
+          <!-- <div class="stat"><div class="v" id="stat-bins">9,199</div><div class="k">Spectral bins</div></div> -->
+          
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="ctl-group" role="radiogroup" aria-label="Resolving power">
+          <span class="ctl-label">Resolution</span>
+          <button class="chip sm" data-res="R300" role="radio" aria-checked="false">R &asymp; 300</button>
+          <button class="chip sm" data-res="R2700" role="radio" aria-checked="true">R &asymp; 2700</button>
+        </div>
+
+        <div class="ctl-group" role="group" aria-label="Grating settings">
+          <span class="ctl-label">Filters</span>
+          <button class="chip" data-seg="0" aria-pressed="true"><span class="sw"></span>F070LP</button>
+          <button class="chip" data-seg="1" aria-pressed="true"><span class="sw"></span>F100LP</button>
+          <button class="chip" data-seg="2" aria-pressed="true"><span class="sw"></span>F170LP</button>
+        </div>
+
+        <div class="ctl-group" role="radiogroup" aria-label="Molecular band overlay">
+          <span class="ctl-label">Bands</span>
+          <button class="chip sm" data-species="none" role="radio" aria-checked="true">Off</button>
+          <button class="chip sm" data-species="H2O" role="radio" aria-checked="false">H&#8322;O</button>
+          <button class="chip sm" data-species="CH4" role="radio" aria-checked="false">CH&#8324;</button>
+          <button class="chip sm" data-species="NH3" role="radio" aria-checked="false">NH&#8323;</button>
+          <button class="chip sm" data-species="KI" role="radio" aria-checked="false">K&nbsp;I</button>
+          <button class="chip sm" data-species="CIA" role="radio" aria-checked="false">H&#8322; CIA</button>
+        </div>
+
+        <div class="ctl-group">
+          <span class="ctl-label">View</span>
+          <button class="chip sm" id="tgl-err" aria-pressed="true">&plusmn;1&sigma;</button>
+          <button class="chip sm" id="tgl-color" aria-pressed="false">Color by filter</button>
+        </div>
+
+        <div class="ctl-group" role="group" aria-label="Zoom presets">
+          <span class="ctl-label">Zoom</span>
+          <button class="chip sm" data-zoom="full">Full</button>
+          <button class="chip sm" data-zoom="1.00,1.12">Y</button>
+          <button class="chip sm" data-zoom="1.15,1.35">J</button>
+          <button class="chip sm" data-zoom="1.50,1.75">H</button>
+          <button class="chip sm" data-zoom="1.95,2.45">K</button>
+          <button class="chip sm" data-zoom="2.80,3.13">3 &micro;m</button>
+        </div>
+      </div>
+
+      <div class="plotwrap" id="plotwrap">
+        <canvas id="plot"></canvas>
+        <canvas id="overlay"></canvas>
+        <div class="tip" id="tip"></div>
+      </div>
+
+      <div class="viz-foot">
+        <div class="legend" id="legend">
+          <span class="item"><span class="key"></span> Ross 458 C &mdash; observed</span>
+        </div>
+        <div class="ctl-group">
+          <span class="hint" id="zoomhint">Scroll to zoom &middot; double-click to reset</span>
+          <button class="chip sm" id="tgl-table" aria-pressed="false">Table view</button>
+          <button class="chip sm" id="dl-csv">Download CSV</button>
+        </div>
+      </div>
+
+      <div class="tablebox" id="tablebox" hidden>
+        <table class="dataview" id="datatable"><thead><tr>
+          <th>Filter</th><th>&lambda; (&micro;m)</th><th>F&lambda; (10<sup>&minus;9</sup> W m<sup>&minus;3</sup>)</th><th>&sigma;</th><th>S/N</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <p class="hint" style="margin-top:.9rem;max-width:80ch">
+      Flux is F<sub>&lambda;</sub> in units of 10<sup>&minus;9</sup>&nbsp;W&nbsp;m<sup>&minus;3</sup>, as in the source files.
+      Band overlays mark <em>approximate</em> absorber locations for orientation, not fitted features.
+    </p>
+        </div>
+
+        <div class="subsection">
+    
+        </div>
+      </section>
+
+      <!-- ===================== PROJECT 02 ===================== -->
+      <section class="project" id="demographics" aria-labelledby="demographics-title">
+        <h2 class="title" id="demographics-title">Demographic Model</h2>
+        <div class="subsection">
+          <div class="prose">
+            <p>
+              Companions to stars form through two main channels: bottom-up core accretion and top-down gravitational collapse.
+              Core accretion is thought to be the dominant process for close-in, low-mass companions, while gravitational collapse 
+              is thought to dominate for wide-separation, high-mass companions. However, these two populations overlap in both mass
+              and separation, so any model of companion demographics must account for both populations simultaneously. We fit a 
+              two-component model to 49 previously published occurrence rates as a function of host mass, companion mass, and orbital 
+              separation, and we can the resulting posterior to compute the expected number of gas giants and brown dwarfs per star in any given range.
+            </p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="viz-root">
+            <div class="viz-head">
+              <div>
+                <h2>Occurrence rate calculator</h2>
+                <p class="sub">
+                  Pick ranges for host star mass, companion mass, and orbital separation, then compute the
+                  mean number of gas giants and brown dwarfs per star in that range, drawn from the
+                  fitted posterior.
+                </p>
+              </div>
+            </div>
+
+            <div class="rangegrid">
+              <div class="rangerow" data-range="ms">
+                <div class="rangerow-head">
+                  <span class="ctl-label">Host star mass (M<sub>&#9737;</sub>)</span>
+                  <span class="rangeval" id="ms-rangeval">0.10 &ndash; 5.00</span>
+                </div>
+                <div class="dualslider">
+                  <div class="track"></div><div class="track-fill"></div>
+                  <input type="range" class="dr" data-thumb="min" min="0.1" max="5" step="any" value="0.1" aria-label="Host star mass minimum">
+                  <input type="range" class="dr" data-thumb="max" min="0.1" max="5" step="any" value="5" aria-label="Host star mass maximum">
+                </div>
+                <div class="numrow">
+                  <label>Min <input type="number" class="num" data-thumb="min" min="0.1" max="5" step="0.01" value="0.1"></label>
+                  <label>Max <input type="number" class="num" data-thumb="max" min="0.1" max="5" step="0.01" value="5"></label>
+                </div>
+              </div>
+
+              <div class="rangerow" data-range="jup">
+                <div class="rangerow-head">
+                  <span class="ctl-label">Companion mass (M<sub>J</sub>)</span>
+                  <span class="rangeval" id="jup-rangeval">0.10 &ndash; 80.00</span>
+                </div>
+                <div class="dualslider">
+                  <div class="track"></div><div class="track-fill"></div>
+                  <input type="range" class="dr" data-thumb="min" min="0.1" max="80" step="any" value="0.1" aria-label="Companion mass minimum">
+                  <input type="range" class="dr" data-thumb="max" min="0.1" max="80" step="any" value="80" aria-label="Companion mass maximum">
+                </div>
+                <div class="numrow">
+                  <label>Min <input type="number" class="num" data-thumb="min" min="0.1" max="80" step="0.1" value="0.1"></label>
+                  <label>Max <input type="number" class="num" data-thumb="max" min="0.1" max="80" step="0.1" value="80"></label>
+                </div>
+              </div>
+
+              <div class="rangerow" data-range="a">
+                <div class="rangerow-head">
+                  <span class="ctl-label">Orbital separation (au)</span>
+                  <span class="rangeval" id="a-rangeval">0.10 &ndash; 3000.00</span>
+                </div>
+                <div class="dualslider">
+                  <div class="track"></div><div class="track-fill"></div>
+                  <input type="range" class="dr" data-thumb="min" min="-1" max="3.4771212547" step="any" value="-1" aria-label="Orbital separation minimum (log au)">
+                  <input type="range" class="dr" data-thumb="max" min="-1" max="3.4771212547" step="any" value="3.4771212547" aria-label="Orbital separation maximum (log au)">
+                </div>
+                <div class="numrow">
+                  <label>Min <input type="number" class="num" data-thumb="min" min="0.1" max="3000" step="0.1" value="0.1"></label>
+                  <label>Max <input type="number" class="num" data-thumb="max" min="0.1" max="3000" step="0.1" value="3000"></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <button class="btn-submit" id="demo-submit">Submit</button>
+            </div>
+
+            <div class="yield-bar" id="yield-bar">
+              <span class="seg pl" id="yield-pl"></span>
+              <span class="seg bd" id="yield-bd"></span>
+            </div>
+            <div class="result-stats">
+              <div class="result-stat pl">
+                <div class="k">Gas Giants / Star</div>
+                <div class="v" id="demo-pl-val">&mdash;</div>
+              </div>
+              <div class="result-stat bd">
+                <div class="k">Brown Dwarfs / Star</div>
+                <div class="v" id="demo-bd-val">&mdash;</div>
+              </div>
+            </div>
+
+            <div class="ctl-group" role="radiogroup" aria-label="X axis quantity" style="margin-bottom:.6rem">
+              <span class="ctl-label">X axis</span>
+              <button class="chip sm" data-xmode="q" role="radio" aria-checked="true">log(q)</button>
+              <button class="chip sm" data-xmode="mass" role="radio" aria-checked="false">Companion mass</button>
+            </div>
+
+            <div class="plotwrap" id="demoplotwrap" style="aspect-ratio:16/8;min-height:280px">
+              <canvas id="demoplot"></canvas>
+            </div>
+
+            <p class="result-note" id="demo-note">
+              Set your ranges and press Submit to compute the model.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h3>Navigate</h3>
+        <div class="foot-links">
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="../William_Meynardie_CV.pdf">CV</a>
+          <a href="contact.html">Contact</a>
+        </div>
+      </div>
+      <div>
+        <h3>Get in touch</h3>
+        <div class="socials">
+          <a href="mailto:wmeynard@umich.edu" aria-label="Email"><svg viewBox="0 0 512 512"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4C504.9 141.3 512 127.1 512 112c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg></a>
+          <a href="https://bsky.app/profile/wwmeynardie.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Bluesky"><svg viewBox="0 0 576 512"><path d="M288 227.1C261.9 176.4 190.9 81.9 124.9 35.3C61.6-9.4 37.5-1.7 21.6 5.5C3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7c3.3-.5 6.6-.9 10-1.4c-3.3 .5-6.6 1-10 1.4C74.3 308.6-9.1 342.8 100.3 464.5C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4c102.4-103.4 28.1-156-65.8-169.9c-3.3-.4-6.7-.8-10-1.3c3.4 .4 6.7 .9 10 1.3c64.1 7.2 133.7-15 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.2-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1z"/></svg></a>
+          <a href="https://github.com/wwmeynardie" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 496 512"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3 .3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5 .3-6.2 2.3zm44.2-1.7c-2.9 .7-4.9 2.6-4.6 4.9 .3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg></a>
+          <a href="https://www.linkedin.com/in/william-meynardie/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.86-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>
+        The experimental version of this site was created with the help of Anthropic's Sonnet 5.
+        William W. Meynardie takes responsibility for all aspects of the content and design, and for any errors or omissions.
+      </span>
+    </div>
+    <div class="site-toggle">
+      <a href="../research.html">&larr; Back to the main site</a>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+/* ============================================================
+   Starfield (light version of the home page backdrop)
+   ============================================================ */
+(function(){
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var c = document.getElementById("stars"), x = c.getContext("2d"), W,H,dpr,st=[];
+  function build(){
+    dpr = Math.min(devicePixelRatio||1,2);
+    W = c.width = innerWidth*dpr; H = c.height = innerHeight*dpr;
+    c.style.width = innerWidth+"px"; c.style.height = innerHeight+"px";
+    st = [];
+    var n = Math.round(150 * Math.min(1.3,(innerWidth*innerHeight)/900000+.6));
+    for(var i=0;i<n;i++) st.push({x:Math.random()*W,y:Math.random()*H,r:(.3+Math.random()*1.1)*dpr,t:Math.random()*6.28,s:.6+Math.random()*1.4});
+    paint(0);
+  }
+  function paint(t){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<st.length;i++){
+      var s=st[i], a = reduce ? .55 : .35+.35*Math.sin(t*.0011*s.s+s.t);
+      x.beginPath(); x.fillStyle="rgba(255,255,255,"+a.toFixed(3)+")";
+      x.arc(s.x,s.y,s.r,0,6.2832); x.fill();
+    }
+  }
+  function loop(t){ paint(t); requestAnimationFrame(loop); }
+  addEventListener("resize", build, {passive:true});
+  build();
+  if(!reduce) requestAnimationFrame(loop);
+})();
+
+/* ============================================================
+   Project sidebar — scroll spy
+   ============================================================ */
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll(".projnav a[data-jump]"));
+  if (!links.length) return;
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute("href").slice(1)); });
+
+  function setActive(i){
+    links.forEach(function(a, k){
+      if (k === i) a.setAttribute("aria-current","true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  var bar = document.getElementById("topbar"), navEl = document.querySelector(".projnav");
+  function syncOffsets(){
+    var h = bar ? bar.offsetHeight : 56;
+    var root = document.documentElement;
+    root.style.setProperty("--topbar-h", h + "px");
+    var stacked = navEl && getComputedStyle(navEl).position === "sticky" && innerWidth <= 980;
+    root.style.setProperty("--sticky-h", (h + (stacked ? navEl.offsetHeight : 0)) + "px");
+  }
+  syncOffsets();
+  addEventListener("resize", syncOffsets, {passive:true});
+  addEventListener("load", syncOffsets);
+
+  var ticking = false;
+  function spy(){
+    ticking = false;
+    /* the last section whose top has passed the reading line */
+    var line = window.scrollY + Math.min(220, innerHeight * 0.3);
+    var active = 0;
+    for (var i=0;i<sections.length;i++){
+      if (sections[i] && sections[i].offsetTop <= line) active = i;
+    }
+    /* at the very bottom, the final section is what you are looking at */
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) active = sections.length - 1;
+    setActive(active);
+
+    /* the mobile projnav bar is only "pinned" once it has actually stuck to
+       the top — i.e. its own top edge has reached the sticky offset, not
+       just whenever it happens to be sticky-positioned at the page's start */
+    if (navEl){
+      var stuck = navEl.getBoundingClientRect().top <= parseFloat(getComputedStyle(navEl).top || 0) + 0.5;
+      navEl.classList.toggle("pinned", stuck && window.scrollY > 0);
+    }
+  }
+  addEventListener("scroll", function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(spy); }
+  }, {passive:true});
+  addEventListener("resize", spy, {passive:true});
+
+  links.forEach(function(a, i){
+    a.addEventListener("click", function(){ setActive(i); });
+  });
+
+  spy();
+})();
+
+/* ============================================================
+   Spectrum viewer
+   ============================================================ */
+(function(){
+  "use strict";
+
+  /* ---------- load the spectra straight from the .dat files ---------- */
+  /* read directly here rather than via the css() helper below — that one is
+     scoped inside start(), which hasn't run yet at this point */
+  var rootStyle = getComputedStyle(document.body);
+  var SEGCOLOR = ["--s1","--s2","--s3"].map(function(v){ return rootStyle.getPropertyValue(v).trim(); });
+  var DATACOLOR = rootStyle.getPropertyValue("--data").trim();
+  var RES_ORDER = ["R300","R2700"];
+  var FILTERS = ["F070LP","F100LP","F170LP"];
+  var DATA_DIR = "../Ross458C/";
+
+  /* each file is "wl_um halfbinwidth_um fl_Wm3 err_Wm3", one header row then data;
+     the viewer plots flux in units of 1e-9 W m^-3, hence the *1e9 */
+  function parseDat(text){
+    var lines = text.split(/\r?\n/), wl = [], fl = [], er = [];
+    for (var i=1;i<lines.length;i++){
+      var line = lines[i].trim();
+      if (!line) continue;
+      var cols = line.split(/\s+/);
+      wl.push(parseFloat(cols[0]));
+      fl.push(parseFloat(cols[2]) * 1e9);
+      er.push(parseFloat(cols[3]) * 1e9);
+    }
+    return {wl:Float64Array.from(wl), fl:Float64Array.from(fl), er:Float64Array.from(er)};
+  }
+
+  var DATA = {}, NSET = {}, SEGS = [];
+
+  Promise.all(RES_ORDER.map(function(res){
+    return Promise.all(FILTERS.map(function(filt){
+      return fetch(DATA_DIR + res + "/Ross458c_" + res + "_" + filt + ".dat")
+        .then(function(resp){
+          if (!resp.ok) throw new Error("HTTP " + resp.status + " loading " + filt + " (" + res + ")");
+          return resp.text();
+        })
+        .then(function(text){
+          var s = parseDat(text);
+          return {name:filt, wl:s.wl, fl:s.fl, er:s.er};
+        });
+    })).then(function(segs){
+      DATA[res] = segs;
+      NSET[res] = segs.reduce(function(sum, s){ return sum + s.wl.length; }, 0);
+    });
+  })).then(function(){
+    SEGS = DATA.R2700.map(function(s,i){
+      return {name:s.name, idx:i, on:true, color:SEGCOLOR[i]};
+    });
+    var statBins0 = document.getElementById("stat-bins");
+    if (statBins0) statBins0.textContent = NSET.R2700.toLocaleString();
+    start();
+  }).catch(function(err){
+    console.error("Ross 458 C spectrum viewer: could not load the data files.", err);
+    var head = document.querySelector(".viz-head");
+    if (head){
+      var msg = document.createElement("p");
+      msg.className = "sub";
+      msg.textContent = "Couldn't load the spectrum data files (" + err.message + "). If you're opening this page directly from disk, serve it over local HTTP instead.";
+      head.appendChild(msg);
+    }
+  });
+
+  function start(){
+
+  /* ---------- approximate band locations ---------- */
+  var BANDS = {
+    H2O: {label:"H₂O", ranges:[[0.92,0.99],[1.09,1.20],[1.32,1.51],[1.75,2.05],[2.55,3.13]]},
+    CH4: {label:"CH₄", ranges:[[1.13,1.20],[1.30,1.50],[1.60,1.80],[2.15,2.50],[2.95,3.13]]},
+    NH3: {label:"NH₃", ranges:[[1.03,1.08],[1.49,1.55],[1.98,2.10]]},
+    KI:  {label:"K I wing", ranges:[[0.81,0.98]]},
+    CIA: {label:"H₂ CIA", ranges:[[1.95,2.45]]}
+  };
+
+  /* ---------- state ---------- */
+  var S = {
+    x0: 0.80, x1: 3.14,
+    y0: 0, y1: 1.5,
+    err: true, res: "R2700", colorByFilter: false,
+    species: "none",
+    drag: null, hover: null
+  };
+
+  var plot = document.getElementById("plot"),
+      ov   = document.getElementById("overlay"),
+      wrap = document.getElementById("plotwrap"),
+      tip  = document.getElementById("tip"),
+      pctx = plot.getContext("2d"),
+      octx = ov.getContext("2d");
+
+  var PAD = {l:62, r:16, t:18, b:44};
+  var W=0,H=0,dpr=1;
+
+  function css(v){ return getComputedStyle(document.body).getPropertyValue(v).trim(); }
+
+  /* the active resolution set supplies the arrays for a given filter */
+  function series(s){ return DATA[S.res][s.idx]; }
+
+  /* ---------- scales ---------- */
+  function sx(w){ return PAD.l + (w - S.x0) / (S.x1 - S.x0) * (W - PAD.l - PAD.r); }
+  function sy(f){ return H - PAD.b - (f - S.y0) / (S.y1 - S.y0) * (H - PAD.t - PAD.b); }
+  function inv_x(px){ return S.x0 + (px - PAD.l) / (W - PAD.l - PAD.r) * (S.x1 - S.x0); }
+
+  function autoY(){
+    var lo = Infinity, hi = -Infinity, any = false;
+    SEGS.forEach(function(s){
+      if (!s.on) return;
+      var d = series(s);
+      for (var i=0;i<d.wl.length;i++){
+        var w = d.wl[i];
+        if (w < S.x0 || w > S.x1) continue;
+        var f = d.fl[i];
+        if (!isFinite(f)) continue;
+        any = true;
+        if (f < lo) lo = f;
+        if (f > hi) hi = f;
+      }
+    });
+    if (!any){ S.y0 = 0; S.y1 = 1.5; return; }
+    var pad = (hi - lo) * 0.10 || 0.05;
+    S.y0 = Math.min(0, lo - pad);
+    S.y1 = hi + pad;
+  }
+
+  function niceTicks(a, b, target){
+    var span = b - a; if (!(span > 0)) return [a];
+    var raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+    var step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+    var out = [], t = Math.ceil(a/step)*step;
+    for (; t <= b + step*1e-6; t += step) out.push(+t.toFixed(10));
+    out.step = step;
+    return out;
+  }
+  /* decimals implied by the tick step, so every label on an axis matches */
+  function decimalsFor(step){
+    if (!(step > 0)) return 2;
+    var d = Math.max(0, -Math.floor(Math.log10(step)) + (String(step).indexOf("5") > -1 ? 0 : 0));
+    return Math.min(4, d);
+  }
+
+  /* ---------- resize ---------- */
+  function resize(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    var r = wrap.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    [plot, ov].forEach(function(cv){
+      cv.width = W*dpr; cv.height = H*dpr;
+      cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+    });
+    PAD.l = W < 520 ? 46 : 62;
+    draw();
+  }
+
+  /* ---------- main draw ---------- */
+  function draw(){
+    autoY();
+    var g = pctx;
+    g.clearRect(0,0,W,H);
+    g.fillStyle = "#000";
+    g.fillRect(PAD.l, PAD.t, W-PAD.l-PAD.r, H-PAD.t-PAD.b);
+
+    var inkFaint = "rgba(255,255,255,.07)",
+        ink3 = "#7d86a4";
+
+    /* band overlay first (behind data) */
+    if (S.species !== "none" && BANDS[S.species]){
+      var B = BANDS[S.species];
+      g.save();
+      B.ranges.forEach(function(r){
+        var a = sx(Math.max(r[0], S.x0)), b = sx(Math.min(r[1], S.x1));
+        if (b <= a) return;
+        g.fillStyle = "rgba(255,179,92,.10)";
+        g.fillRect(a, PAD.t, b-a, H-PAD.t-PAD.b);
+        g.strokeStyle = "rgba(255,179,92,.28)";
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(a+.5,PAD.t); g.lineTo(a+.5,H-PAD.b);
+        g.moveTo(b-.5,PAD.t); g.lineTo(b-.5,H-PAD.b); g.stroke();
+        if (b - a > 34){
+          g.fillStyle = "rgba(255,179,92,.85)";
+          g.font = '700 11px "Figtree", sans-serif';
+          g.textAlign = "center";
+          g.fillText(B.label, (a+b)/2, PAD.t + 13);
+        }
+      });
+      g.restore();
+    }
+
+    /* grid */
+    var xt = niceTicks(S.x0, S.x1, W < 520 ? 4 : 8),
+        yt = niceTicks(S.y0, S.y1, 5);
+    g.strokeStyle = inkFaint; g.lineWidth = 1;
+    g.beginPath();
+    xt.forEach(function(t){ var p = Math.round(sx(t))+.5; g.moveTo(p, PAD.t); g.lineTo(p, H-PAD.b); });
+    yt.forEach(function(t){ var p = Math.round(sy(t))+.5; g.moveTo(PAD.l, p); g.lineTo(W-PAD.r, p); });
+    g.stroke();
+
+    /* axes — full border on all four sides of the plot area */
+    g.strokeStyle = "rgba(255,255,255,.16)";
+    g.strokeRect(PAD.l+.5, PAD.t+.5, W-PAD.l-PAD.r-1, H-PAD.t-PAD.b-1);
+
+    /* tick labels */
+    g.fillStyle = ink3;
+    g.font = '400 11px "Karla", sans-serif';
+    var xd = decimalsFor(xt.step), yd = decimalsFor(yt.step);
+    g.textAlign = "center"; g.textBaseline = "top";
+    xt.forEach(function(t){ g.fillText(t.toFixed(xd), sx(t), H-PAD.b+8); });
+    g.textAlign = "right"; g.textBaseline = "middle";
+    yt.forEach(function(t){ g.fillText(t.toFixed(yd), PAD.l-8, sy(t)); });
+
+    /* axis titles */
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.fillStyle = "#b9c0d8";
+    g.font = '400 11.5px "Karla", sans-serif';
+    g.fillText("Wavelength (µm)", (PAD.l + W - PAD.r)/2, H - 8);
+    g.save();
+    g.translate(14, (PAD.t + H - PAD.b)/2);
+    g.rotate(-Math.PI/2);
+    g.fillText("Fλ  (10⁻⁹ W m⁻³)", 0, 0);
+    g.restore();
+
+    /* clip to plot area */
+    g.save();
+    g.beginPath(); g.rect(PAD.l, PAD.t, W-PAD.l-PAD.r, H-PAD.t-PAD.b); g.clip();
+
+    /* zero line */
+    if (S.y0 < 0 && S.y1 > 0){
+      g.strokeStyle = "rgba(255,255,255,.12)";
+      g.setLineDash([3,4]);
+      g.beginPath(); g.moveTo(PAD.l, sy(0)+.5); g.lineTo(W-PAD.r, sy(0)+.5); g.stroke();
+      g.setLineDash([]);
+    }
+
+    SEGS.forEach(function(s){
+      if (!s.on) return;
+      var col = S.colorByFilter ? s.color : DATACOLOR;
+      var d = series(s);
+      var i0 = lower(d.wl, S.x0) - 2, i1 = lower(d.wl, S.x1) + 2;
+      if (i0 < 0) i0 = 0; if (i1 > d.wl.length) i1 = d.wl.length;
+
+      /* error ribbon */
+      if (S.err){
+        g.beginPath();
+        for (var i=i0;i<i1;i++) g.lineTo(sx(d.wl[i]), sy(d.fl[i] + d.er[i]));
+        for (var j=i1-1;j>=i0;j--) g.lineTo(sx(d.wl[j]), sy(d.fl[j] - d.er[j]));
+        g.closePath();
+        g.fillStyle = hexA(col, .30);
+        g.fill();
+      }
+
+      /* trace */
+      g.beginPath();
+      for (var k=i0;k<i1;k++){
+        var px = sx(d.wl[k]), py = sy(d.fl[k]);
+        if (k===i0) g.moveTo(px,py); else g.lineTo(px,py);
+      }
+      g.strokeStyle = col;
+      g.lineWidth = S.res === "R300" ? 2 : 1.5;
+      g.lineJoin = "round";
+      g.stroke();
+    });
+
+    g.restore();
+    drawOverlay();
+    renderTable();
+  }
+
+  function hexA(hex, a){
+    var n = parseInt(hex.slice(1),16);
+    return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")";
+  }
+  function lower(arr, v){
+    var lo=0, hi=arr.length;
+    while(lo<hi){ var mid=(lo+hi)>>1; if(arr[mid]<v) lo=mid+1; else hi=mid; }
+    return lo;
+  }
+
+  /* ---------- overlay: crosshair + drag rect ---------- */
+  function drawOverlay(){
+    var g = octx;
+    g.clearRect(0,0,W,H);
+
+    if (S.drag){
+      var a = Math.min(S.drag.a, S.drag.b), b = Math.max(S.drag.a, S.drag.b);
+      g.fillStyle = "rgba(127,215,255,.12)";
+      g.fillRect(a, PAD.t, b-a, H-PAD.t-PAD.b);
+      g.strokeStyle = "rgba(127,215,255,.55)";
+      g.lineWidth = 1;
+      g.strokeRect(a+.5, PAD.t+.5, b-a-1, H-PAD.t-PAD.b-1);
+      return;
+    }
+
+    if (S.hover){
+      var h = S.hover;
+      g.strokeStyle = "rgba(255,255,255,.28)";
+      g.lineWidth = 1;
+      g.setLineDash([2,3]);
+      g.beginPath();
+      g.moveTo(Math.round(h.px)+.5, PAD.t); g.lineTo(Math.round(h.px)+.5, H-PAD.b);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.arc(h.px, h.py, 4, 0, 6.2832);
+      g.fillStyle = S.colorByFilter ? h.seg.color : DATACOLOR;
+      g.fill();
+      g.lineWidth = 2;
+      g.strokeStyle = "#0a0d1e";
+      g.stroke();
+    }
+  }
+
+  function bandAt(w){
+    var hits = [];
+    for (var k in BANDS){
+      BANDS[k].ranges.forEach(function(r){ if (w>=r[0] && w<=r[1]) hits.push(BANDS[k].label); });
+    }
+    return hits;
+  }
+
+  function nearest(w){
+    var best = null;
+    SEGS.forEach(function(s){
+      if (!s.on) return;
+      var d = series(s);
+      var i = lower(d.wl, w);
+      [i-1, i].forEach(function(j){
+        if (j < 0 || j >= d.wl.length) return;
+        var dist = Math.abs(d.wl[j] - w);
+        if (!best || dist < best.dist) best = {dist:dist, seg:s, i:j, d:d};
+      });
+    });
+    return best;
+  }
+
+  function onMove(ev){
+    var r = ov.getBoundingClientRect();
+    var px = ev.clientX - r.left, py = ev.clientY - r.top;
+
+    if (S.drag){ S.drag.b = Math.max(PAD.l, Math.min(W-PAD.r, px)); drawOverlay(); return; }
+
+    if (px < PAD.l || px > W-PAD.r || py < PAD.t || py > H-PAD.b){
+      S.hover = null; tip.classList.remove("on"); drawOverlay(); return;
+    }
+    var w = inv_x(px), n = nearest(w);
+    if (!n || n.dist > (S.x1-S.x0)*0.02){ S.hover=null; tip.classList.remove("on"); drawOverlay(); return; }
+
+    var f = n.d.fl[n.i], e = n.d.er[n.i], lam = n.d.wl[n.i];
+    S.hover = {px:sx(lam), py:sy(f), seg:n.seg};
+    drawOverlay();
+
+    var bands = bandAt(lam);
+    tip.innerHTML =
+      '<div class="lam">' + lam.toFixed(4) + ' µm</div>' +
+      '<div class="row"><span>Fλ</span><b>' + f.toFixed(4) + '</b></div>' +
+      '<div class="row"><span>σ</span><b>' + e.toFixed(4) + '</b></div>' +
+      '<div class="row"><span>S/N</span><b>' + (e>0 ? (f/e).toFixed(1) : "—") + '</b></div>' +
+      '<div class="row"><span>Filter</span><b>' + n.seg.name + '</b></div>' +
+      '<div class="unit">Fλ, σ in 10⁻⁹ W m⁻³</div>' +
+      (bands.length ? '<div class="band">' + bands.join(" · ") + '</div>' : '');
+    tip.classList.add("on");
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = S.hover.px + 14; if (left + tw > W - 4) left = S.hover.px - tw - 14;
+    var top = S.hover.py - th - 12; if (top < 2) top = S.hover.py + 14;
+    tip.style.left = Math.max(2,left) + "px";
+    tip.style.top  = Math.max(2,top) + "px";
+  }
+
+  ov.addEventListener("mousemove", onMove);
+  ov.addEventListener("mouseleave", function(){ S.hover=null; tip.classList.remove("on"); drawOverlay(); });
+
+  ov.addEventListener("mousedown", function(ev){
+    var r = ov.getBoundingClientRect(), px = ev.clientX - r.left;
+    if (px < PAD.l || px > W-PAD.r) return;
+    S.drag = {a:px, b:px};
+    tip.classList.remove("on");
+    ev.preventDefault();
+  });
+  window.addEventListener("mouseup", function(){
+    if (!S.drag) return;
+    var a = Math.min(S.drag.a, S.drag.b), b = Math.max(S.drag.a, S.drag.b);
+    var d = S.drag; S.drag = null;
+    if (b - a > 6){
+      var w0 = inv_x(a), w1 = inv_x(b);
+      if (w1 - w0 > 0.004){ S.x0 = w0; S.x1 = w1; }
+    }
+    draw();
+  });
+
+  ov.addEventListener("dblclick", function(){ S.x0 = 0.80; S.x1 = 3.14; draw(); });
+
+  ov.addEventListener("wheel", function(ev){
+    ev.preventDefault();
+    var r = ov.getBoundingClientRect(), px = ev.clientX - r.left;
+    var focus = inv_x(Math.max(PAD.l, Math.min(W-PAD.r, px)));
+    var k = ev.deltaY > 0 ? 1.16 : 1/1.16;
+    var a = focus - (focus - S.x0)*k, b = focus + (S.x1 - focus)*k;
+    if (b - a < 0.004) return;
+    S.x0 = Math.max(0.78, a); S.x1 = Math.min(3.16, b);
+    draw();
+  }, {passive:false});
+
+  /* touch: pinch-free simple pan/zoom via drag-to-zoom */
+  ov.addEventListener("touchstart", function(ev){
+    if (ev.touches.length !== 1) return;
+    var r = ov.getBoundingClientRect();
+    S.drag = {a: ev.touches[0].clientX - r.left, b: ev.touches[0].clientX - r.left};
+  }, {passive:true});
+  ov.addEventListener("touchmove", function(ev){
+    if (!S.drag || ev.touches.length !== 1) return;
+    var r = ov.getBoundingClientRect();
+    S.drag.b = Math.max(PAD.l, Math.min(W-PAD.r, ev.touches[0].clientX - r.left));
+    drawOverlay();
+  }, {passive:true});
+  ov.addEventListener("touchend", function(){
+    if (!S.drag) return;
+    var a = Math.min(S.drag.a,S.drag.b), b = Math.max(S.drag.a,S.drag.b);
+    S.drag = null;
+    if (b - a > 12){
+      var w0 = inv_x(a), w1 = inv_x(b);
+      if (w1 - w0 > 0.004){ S.x0=w0; S.x1=w1; }
+    }
+    draw();
+  }, {passive:true});
+
+  /* ---------- controls ---------- */
+  document.querySelectorAll("[data-seg]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = +b.dataset.seg;
+      var on = b.getAttribute("aria-pressed") === "true";
+      if (on && SEGS.filter(function(s){return s.on;}).length === 1) return; /* keep one */
+      SEGS[i].on = !on;
+      b.setAttribute("aria-pressed", String(!on));
+      updateLegend(); draw();
+    });
+  });
+
+  document.querySelectorAll("[data-species]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-species]").forEach(function(o){ o.setAttribute("aria-checked","false"); });
+      b.setAttribute("aria-checked","true");
+      S.species = b.dataset.species;
+      draw();
+    });
+  });
+
+  document.querySelectorAll("[data-zoom]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var z = b.dataset.zoom;
+      if (z === "full"){ S.x0 = 0.80; S.x1 = 3.14; }
+      else { var p = z.split(","); S.x0 = +p[0]; S.x1 = +p[1]; }
+      draw();
+    });
+  });
+
+  function toggle(id, fn){
+    var el = document.getElementById(id);
+    el.addEventListener("click", function(){
+      var on = el.getAttribute("aria-pressed") === "true";
+      el.setAttribute("aria-pressed", String(!on));
+      fn(!on);
+    });
+  }
+  toggle("tgl-err",   function(v){ S.err = v; draw(); });
+  toggle("tgl-color", function(v){ S.colorByFilter = v; updateLegend(); draw(); });
+  toggle("tgl-table", function(v){
+    document.getElementById("tablebox").hidden = !v;
+    if (v) renderTable();
+  });
+
+  document.querySelectorAll("[data-res]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-res]").forEach(function(o){ o.setAttribute("aria-checked","false"); });
+      b.setAttribute("aria-checked","true");
+      S.res = b.dataset.res;
+      var pretty = S.res === "R300" ? "R \u2248 300" : "R \u2248 2700";
+      var statRes = document.getElementById("stat-res");
+      if (statRes) statRes.textContent = pretty;
+      var statBins = document.getElementById("stat-bins");
+      if (statBins) statBins.textContent = NSET[S.res].toLocaleString();
+      /* the trace reads better thicker when there are far fewer points */
+      draw();
+    });
+  });
+
+  function updateLegend(){
+    var el = document.getElementById("legend");
+    if (!S.colorByFilter){
+      el.innerHTML = '<span class="item"><span class="key"></span> Ross 458 C — observed</span>';
+      return;
+    }
+    el.innerHTML = SEGS.filter(function(s){return s.on;}).map(function(s){
+      return '<span class="item"><span class="key" style="background:'+s.color+'"></span> '+s.name+'</span>';
+    }).join("");
+  }
+
+  /* ---------- table view (accessibility: the numbers, not just the picture) ---------- */
+  function visibleRows(maxRows){
+    var rows = [];
+    SEGS.forEach(function(s){
+      if (!s.on) return;
+      var d = series(s);
+      var i0 = lower(d.wl, S.x0), i1 = lower(d.wl, S.x1);
+      for (var i=i0;i<i1;i++) rows.push([s.name, d.wl[i], d.fl[i], d.er[i]]);
+    });
+    rows.sort(function(a,b){ return a[1]-b[1]; });
+    if (maxRows && rows.length > maxRows){
+      var step = Math.ceil(rows.length / maxRows), out = [];
+      for (var i=0;i<rows.length;i+=step) out.push(rows[i]);
+      return out;
+    }
+    return rows;
+  }
+
+  function renderTable(){
+    var box = document.getElementById("tablebox");
+    if (box.hidden) return;
+    var rows = visibleRows(300);
+    document.querySelector("#datatable tbody").innerHTML = rows.map(function(r){
+      var snr = r[3] > 0 ? (r[2]/r[3]).toFixed(1) : "—";
+      return "<tr><td>"+r[0]+"</td><td>"+r[1].toFixed(4)+"</td><td>"+r[2].toFixed(4)+"</td><td>"+r[3].toFixed(4)+"</td><td>"+snr+"</td></tr>";
+    }).join("");
+  }
+
+  document.getElementById("dl-csv").addEventListener("click", function(){
+    var rows = visibleRows(0);
+    var csv = "filter,wl_um,fl_Wm3,err_Wm3\n" +
+      rows.map(function(r){
+        return r[0]+","+r[1].toFixed(6)+","+(r[2]*1e-9).toExponential(6)+","+(r[3]*1e-9).toExponential(6);
+      }).join("\n");
+    var blob = new Blob([csv], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ross458c_" + S.res + "_" + S.x0.toFixed(2) + "-" + S.x1.toFixed(2) + "um.csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 100);
+  });
+
+  if (matchMedia("(hover: none)").matches){
+    document.getElementById("zoomhint").textContent = "Drag across the plot to zoom · “Full” to reset";
+  }
+
+  addEventListener("resize", resize, {passive:true});
+  updateLegend();
+  resize();
+  } /* end start() */
+})();
+
+/* ============================================================
+   Demographics — companion frequency model (ported from frequency.py)
+   ============================================================ */
+(function(){
+  "use strict";
+
+  var root = document.getElementById("demographics");
+  if (!root) return;
+
+  /* ---------- fixed model parameters (MLE values, from the paper) ---------- */
+  var LN10 = Math.log(10);
+  var M_J = 9.5465e-4;              /* M_jup / M_sun */
+  var BORDER_M_FGK = 0.59, BORDER_FGK_A = 1.61;
+
+  var MU_BD_M = 1.43, S_BD_M = 1.21;
+  var MU_BD_FGK = 1.70, S_BD_FGK = 1.68;
+  var MU_BD_A = 2.72, S_BD_A = 0.79;
+  /* same lognormal params, converted to natural-log shape/scale for cum_lnfunc */
+  var S_BD_M_LN = LN10*S_BD_M, SCALE_BD_M = Math.pow(10, MU_BD_M);
+  var S_BD_FGK_LN = LN10*S_BD_FGK, SCALE_BD_FGK = Math.pow(10, MU_BD_FGK);
+  var S_BD_A_LN = LN10*S_BD_A, SCALE_BD_A = Math.pow(10, MU_BD_A);
+
+  var ALPHA_BD = 0, A_BD_MLE = 0.47109464;
+  var ALPHA_GP_MLE = 1.52467272;
+  var A_PL_MLE = Math.exp(-5.95239706);
+  var MU_PL_MLE = 1.2797595;
+  var SIGMA_PL_MLE = Math.exp(0.73345162);
+  var GAMMA_PL_MLE = 0.92249493;
+
+  /* Spectral-type mix for a host-mass range: the fraction of [smMin, smMax]
+     that falls in the M / FGK / A regime, by linear overlap with each border
+     — same overlap-weighted blend as frequency.py's f_bd_m_plot/f_bd_m. */
+  function overlapFrac(smMin, smMax, smAvg){
+    var fM, fA;
+    if (smMax > smMin){
+      fM = (Math.min(smMax, BORDER_M_FGK) - Math.min(smMin, BORDER_M_FGK)) / (smMax - smMin);
+      fA = (Math.max(smMax, BORDER_FGK_A) - Math.max(smMin, BORDER_FGK_A)) / (smMax - smMin);
+    } else {
+      fM = smAvg <= BORDER_M_FGK ? 1 : 0;
+      fA = smAvg >= BORDER_FGK_A ? 1 : 0;
+    }
+    return {m:fM, fgk:1 - fM - fA, a:fA};
+  }
+
+  /* standard normal CDF via Abramowitz & Stegun 7.1.26 erf approximation */
+  function erf(x){
+    var sign = x < 0 ? -1 : 1; x = Math.abs(x);
+    var t = 1/(1 + 0.3275911*x);
+    var y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x);
+    return sign*y;
+  }
+  function normalCdf(z){ return 0.5*(1 + erf(z/Math.SQRT2)); }
+
+  /* lognorm.cdf(x, s, loc=0, scale) */
+  function cumLn(x, amp, s, scale){
+    if (!(x > 0)) return 0;
+    return amp * normalCdf(Math.log(x/scale)/s);
+  }
+
+  /* substituting x=log10(a) turns the orbital log-normal integral over "a"
+     into a plain Gaussian-CDF difference in log10(a) space (see derivation
+     in the port notes) — this is the exact equivalent of frequency.py's
+     integrate.quad(surface_den_*_exact, amin, amax) */
+  function orbIntegralLog10(amin, amax, mu10, sigma10){
+    var x0 = Math.log10(amin), x1 = Math.log10(amax);
+    return normalCdf((x1 - mu10)/sigma10) - normalCdf((x0 - mu10)/sigma10);
+  }
+
+  /* ---------- generic dual-range slider wiring (companion mass, separation) ---------- */
+  function wireRange(row, opts){
+    opts = opts || {};
+    var toDisplay = opts.toDisplay || function(v){ return v; };
+    var fromDisplay = opts.fromDisplay || function(v){ return v; };
+    var decimals = opts.decimals != null ? opts.decimals : 2;
+    var unit = opts.unit || "";
+
+    var sliders = row.querySelectorAll("input[type=range]");
+    var sMin = row.querySelector('input[type=range][data-thumb="min"]');
+    var sMax = row.querySelector('input[type=range][data-thumb="max"]');
+    var nMin = row.querySelector('input[type=number][data-thumb="min"]');
+    var nMax = row.querySelector('input[type=number][data-thumb="max"]');
+    var fill = row.querySelector(".track-fill");
+    var valEl = row.querySelector(".rangeval");
+
+    var lo = parseFloat(sMin.min), hi = parseFloat(sMin.max);
+
+    function pct(v){ return (v - lo) / (hi - lo) * 100; }
+
+    function paintFill(){
+      var a = pct(parseFloat(sMin.value)), b = pct(parseFloat(sMax.value));
+      fill.style.left = Math.min(a,b) + "%";
+      fill.style.width = Math.max(1, Math.abs(b - a)) + "%";
+    }
+
+    function paintLabel(){
+      var dmin = toDisplay(parseFloat(sMin.value));
+      var dmax = toDisplay(parseFloat(sMax.value));
+      if (valEl) valEl.textContent = dmin.toFixed(decimals) + " – " + dmax.toFixed(decimals) + unit;
+    }
+
+    function clampOrder(){
+      var a = parseFloat(sMin.value), b = parseFloat(sMax.value);
+      if (a > b){ var t=a; a=b; b=t; sMin.value=a; sMax.value=b; }
+    }
+
+    function fromSliders(){
+      clampOrder();
+      nMin.value = toDisplay(parseFloat(sMin.value)).toFixed(decimals);
+      nMax.value = toDisplay(parseFloat(sMax.value)).toFixed(decimals);
+      paintFill(); paintLabel();
+    }
+
+    /* While the user is typing (input event), move the slider and repaint
+       the fill/label live — but never touch the number box's own .value.
+       Rewriting it mid-keystroke (e.g. snapping "1." to "1.00") makes it
+       impossible to backspace through, since every valid partial value
+       gets immediately reformatted out from under the cursor. */
+    function liveFromNum(thumb){
+      var box = thumb === "min" ? nMin : nMax;
+      var raw = parseFloat(box.value);
+      if (!isFinite(raw)) return;
+      var v = fromDisplay(raw);
+      if (!isFinite(v)) return;
+      v = Math.max(lo, Math.min(hi, v));
+      (thumb === "min" ? sMin : sMax).value = v;
+      paintFill(); paintLabel();
+    }
+
+    /* On commit (blur/Enter), snap to the clamped, ordered, formatted value. */
+    function commitFromNum(thumb){
+      liveFromNum(thumb);
+      clampOrder();
+      nMin.value = toDisplay(parseFloat(sMin.value)).toFixed(decimals);
+      nMax.value = toDisplay(parseFloat(sMax.value)).toFixed(decimals);
+      paintFill(); paintLabel();
+    }
+
+    sliders.forEach(function(s){
+      s.addEventListener("input", function(){
+        sliders.forEach(function(o){ o.classList.remove("top"); });
+        s.classList.add("top");
+        fromSliders();
+      });
+    });
+    [[nMin,"min"],[nMax,"max"]].forEach(function(pair){
+      var box = pair[0], thumb = pair[1];
+      box.addEventListener("input", function(){ liveFromNum(thumb); });
+      box.addEventListener("change", function(){ commitFromNum(thumb); });
+      box.addEventListener("keydown", function(ev){ if (ev.key === "Enter") box.blur(); });
+    });
+
+    paintFill(); paintLabel();
+
+    return {
+      /* raw slider values — log10(au) for the separation row, since that
+         slider's own scale is log-space; physical units for companion mass */
+      get:function(){ return [parseFloat(sMin.value), parseFloat(sMax.value)]; },
+      /* converted to the row's real physical units (what the number boxes show) */
+      getDisplay:function(){ return [toDisplay(parseFloat(sMin.value)), toDisplay(parseFloat(sMax.value))]; }
+    };
+  }
+
+  var msRange  = wireRange(root.querySelector('.rangerow[data-range="ms"]'));
+  var jupRange = wireRange(root.querySelector('.rangerow[data-range="jup"]'));
+  var aRange   = wireRange(root.querySelector('.rangerow[data-range="a"]'), {
+    toDisplay: function(v){ return Math.pow(10, v); },
+    fromDisplay: function(v){ return Math.log10(v); },
+    unit: " au"
+  });
+
+  /* ---------- posterior draws (pre-thinned, weighted by log_w, from meyer2026_samples.txt) ---------- */
+  var posterior = null, posteriorError = null;
+  fetch("data/meyer2026_posterior_thin.json")
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(j){ posterior = j; })
+    .catch(function(err){
+      posteriorError = err;
+      console.error("Demographics: could not load posterior draws.", err);
+    });
+
+  /* ---------- plot ---------- */
+  var plot = document.getElementById("demoplot"), wrap = document.getElementById("demoplotwrap");
+  var pctx = plot.getContext("2d");
+  var PAD = {l:58, r:16, t:16, b:40};
+  var W=0, H=0, dpr=1;
+  var lastCurves = null;   /* set by compute(); redrawn on resize */
+  var xMode = "q";         /* "q" (mass ratio) or "mass" (planet mass in M_J) */
+
+  function resizePlot(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    var r = wrap.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    plot.width = W*dpr; plot.height = H*dpr;
+    pctx.setTransform(dpr,0,0,dpr,0,0);
+    drawPlot();
+  }
+
+  function sx(v, x0, x1){ return PAD.l + (v - x0) / (x1 - x0) * (W - PAD.l - PAD.r); }
+  function sy(v, y0, y1){ return H - PAD.b - (v - y0) / (y1 - y0) * (H - PAD.t - PAD.b); }
+
+  function logspace(a, b, n){
+    var out = new Array(n);
+    for (var i=0;i<n;i++) out[i] = Math.pow(10, a + (b-a)*i/(n-1));
+    return out;
+  }
+
+  function drawPlot(){
+    var g = pctx;
+    g.clearRect(0,0,W,H);
+    if (W < 10 || H < 10) return;
+    g.fillStyle = "#000";
+    g.fillRect(PAD.l, PAD.t, W-PAD.l-PAD.r, H-PAD.t-PAD.b);
+    g.strokeStyle = "rgba(255,255,255,.16)";
+    g.strokeRect(PAD.l+.5, PAD.t+.5, W-PAD.l-PAD.r-1, H-PAD.t-PAD.b-1);
+
+    if (!lastCurves){
+      g.fillStyle = "#7d86a4"; g.font = '400 13px "Karla", sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("Press Submit to compute the frequency distribution.", W/2, H/2);
+      return;
+    }
+
+    var c = lastCurves;
+    /* mass-mode just shifts log(q) by a constant: log(M_planet/M_J) = log(q) + log(hostMass/M_J).
+       dN/dlog(x) is unchanged by a constant shift of x, so the curves themselves don't need
+       recomputing — only the x positions and axis labels do. */
+    var offset = xMode === "mass" ? Math.log10(c.hostMass / M_J) : 0;
+    var x0 = c.x0 + offset, x1 = c.x1 + offset, y0 = 0, y1 = c.ymax * 1.08 || 1;
+
+    /* x-axis ticks: in q-mode, evenly spaced in log(q) and labeled with the log value;
+       in mass-mode, the axis stays log-spaced but ticks land on "nice" values (1, 2, 5
+       times a power of ten) and are labeled with the actual mass in M_J. */
+    var xTicks;
+    if (xMode === "mass"){
+      xTicks = [];
+      var nMin = Math.floor(x0), nMax = Math.ceil(x1);
+      for (var n=nMin; n<=nMax; n++){
+        [1,2,5].forEach(function(m){
+          var lv = n + Math.log10(m);
+          if (lv >= x0-1e-9 && lv <= x1+1e-9){
+            var val = m*Math.pow(10,n);
+            xTicks.push({t:lv, label: val.toFixed(n<0 ? -n : 0)});
+          }
+        });
+      }
+      xTicks.sort(function(p,q){ return p.t-q.t; });
+    } else {
+      var xTickStep = 0.5;
+      var xTickStart = Math.ceil(x0/xTickStep)*xTickStep;
+      xTicks = [];
+      for (var t=xTickStart; t<=x1+1e-6; t+=xTickStep) xTicks.push({t:t, label:t.toFixed(1)});
+    }
+
+    g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1;
+    g.beginPath();
+    xTicks.forEach(function(tk){ var p=Math.round(sx(tk.t,x0,x1))+.5; g.moveTo(p,PAD.t); g.lineTo(p,H-PAD.b); });
+    var ystep = y1/5 || 1;
+    for (var u=0; u<=y1+1e-9; u+=ystep){ var q=Math.round(sy(u,y0,y1))+.5; g.moveTo(PAD.l,q); g.lineTo(W-PAD.r,q); }
+    g.stroke();
+
+    /* gray vspan marking the requested companion-mass range. c.jupMin/jupMax are
+       always in M_J; in q-mode convert to mass ratio via the same q = M_C/M_host
+       relation used elsewhere, in mass-mode they're already log(M_C/M_J) directly
+       (no extra offset — x0/x1 above already include it). */
+    if (c.jupMin != null){
+      var spanLo = xMode === "mass" ? Math.log10(c.jupMin) : Math.log10(c.jupMin*M_J/c.hostMass);
+      var spanHi = xMode === "mass" ? Math.log10(c.jupMax) : Math.log10(c.jupMax*M_J/c.hostMass);
+      var spanX0 = sx(spanLo,x0,x1), spanX1 = sx(spanHi,x0,x1);
+      var clipL = Math.max(PAD.l, Math.min(spanX0,spanX1));
+      var clipR = Math.min(W-PAD.r, Math.max(spanX0,spanX1));
+      if (clipR > clipL){
+        g.fillStyle = "rgba(255,255,255,.12)";
+        g.fillRect(clipL, PAD.t, clipR-clipL, H-PAD.t-PAD.b);
+      }
+    }
+
+    /* x-axis tick numbers */
+    g.fillStyle = "#7d86a4"; g.font = '400 10px "Karla", sans-serif';
+    g.textAlign = "center"; g.textBaseline = "top";
+    xTicks.forEach(function(tk){
+      g.fillText(tk.label, sx(tk.t,x0,x1), H-PAD.b+6);
+    });
+
+    /* "planet" as a true subscript, drawn manually: canvas text has no <sub> support,
+       and relying on Unicode subscript-letter glyphs (ₚₗₐₙₑₜ) breaks whenever the active
+       font is missing some of those codepoints — some letters then fall back to a
+       different font with mismatched size/baseline, landing as a subscript of the subscript. */
+    var labelFont = '400 11.5px "Karla", sans-serif';
+    var subFont = '400 8.5px "Karla", sans-serif';
+    /* segs: [text, isSub] pairs, drawn left-to-right and centered on cx as a whole */
+    function fillLabelSegs(segs, cx, y){
+      var widths = segs.map(function(s){ g.font = s[1] ? subFont : labelFont; return g.measureText(s[0]).width; });
+      var total = widths.reduce(function(a,b){ return a+b; }, 0);
+      var x = cx - total/2;
+      g.textAlign = "left";
+      segs.forEach(function(s,i){
+        g.font = s[1] ? subFont : labelFont;
+        g.fillText(s[0], x, s[1] ? y+2 : y);
+        x += widths[i];
+      });
+    }
+
+    g.fillStyle = "#b9c0d8";
+    g.textBaseline = "alphabetic";
+    if (xMode === "mass"){
+      fillLabelSegs([["M",false],["C",true],[" / M",false],["J",true]], (PAD.l+W-PAD.r)/2, H-8);
+    } else {
+      g.font = labelFont; g.textAlign = "center";
+      g.fillText("log(q)", (PAD.l+W-PAD.r)/2, H-8);
+    }
+    g.save(); g.translate(14, (PAD.t+H-PAD.b)/2); g.rotate(-Math.PI/2);
+    if (xMode === "mass"){
+      fillLabelSegs([["dN / dlog(M",false],["C",true],[")",false]], 0, 0);
+    } else {
+      g.font = labelFont; g.textAlign = "center";
+      g.fillText("dN / dlog(q)", 0, 0);
+    }
+    g.restore();
+
+    function drawCurve(pts, color, width){
+      g.beginPath();
+      var started = false;
+      for (var i=0;i<pts.length;i++){
+        var xv = pts[i][0] + offset, yv = pts[i][1];
+        if (yv <= 0){ started = false; continue; }
+        var px = sx(xv,x0,x1), py = sy(yv,y0,y1);
+        if (!started){ g.moveTo(px,py); started = true; } else g.lineTo(px,py);
+      }
+      g.strokeStyle = color; g.lineWidth = width; g.lineJoin = "round"; g.stroke();
+    }
+
+    drawCurve(c.pl, "#ffb35c", 2.5);
+    drawCurve(c.bd, "#3987e5", 2.5);
+    drawCurve(c.total, "#fff", 1.5);
+
+    g.font = '400 11px "Karla", sans-serif'; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    [["Giant planets","#ffb35c"],["Brown dwarfs","#3987e5"],["Total","#fff"]].forEach(function(e,i){
+      g.fillStyle = e[1];
+      g.fillRect(PAD.l + 8, PAD.t + 6 + i*16, 10, 3);
+      g.fillStyle = "#b9c0d8";
+      g.fillText(e[0], PAD.l + 24, PAD.t + 12 + i*16);
+    });
+  }
+
+  document.querySelectorAll("[data-xmode]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-xmode]").forEach(function(o){ o.setAttribute("aria-checked","false"); });
+      b.setAttribute("aria-checked","true");
+      xMode = b.dataset.xmode;
+      drawPlot();
+    });
+  });
+
+  addEventListener("resize", resizePlot, {passive:true});
+  resizePlot();
+
+  /* ---------- Section 5/6 analog: exact MLE curve for the plot ---------- */
+  function buildCurves(msMin, msMax, amin, amax){
+    var hostMass = (msMin + msMax) / 2;
+    var frac = overlapFrac(msMin, msMax, hostMass);
+    var orbPl = A_PL_MLE * orbIntegralLog10(amin, amax, MU_PL_MLE, SIGMA_PL_MLE);
+    var orbBd = A_BD_MLE * (
+      frac.m   * orbIntegralLog10(amin, amax, MU_BD_M,   S_BD_M)   +
+      frac.fgk * orbIntegralLog10(amin, amax, MU_BD_FGK, S_BD_FGK) +
+      frac.a   * orbIntegralLog10(amin, amax, MU_BD_A,   S_BD_A)
+    );
+
+    var qJupiter = M_J / hostMass;
+    var qPlMin = 0.03*qJupiter, qPlMax = 0.1;
+    var qBdMin = 3*qJupiter, qBdMax = 0.67;
+
+    function dNpl(q){ return Math.pow(q, -ALPHA_GP_MLE) * orbPl * Math.pow(hostMass, GAMMA_PL_MLE); }
+    function dNbd(q){ return Math.pow(q, -ALPHA_BD) * orbBd; }   /* alpha_bd = 0 => constant */
+
+    var qPl = logspace(Math.log10(qPlMin), Math.log10(qPlMax), 400);
+    var qBd = logspace(Math.log10(qBdMin), Math.log10(qBdMax), 400);
+    var qTot = logspace(Math.log10(qPlMin), Math.log10(qBdMax), 600);
+
+    var pl = qPl.map(function(q){ return [Math.log10(q), dNpl(q)*q*LN10]; });
+    var bd = qBd.map(function(q){ return [Math.log10(q), dNbd(q)*q*LN10]; });
+    var total = qTot.map(function(q){
+      var v = 0;
+      if (q >= qPlMin && q <= qPlMax) v += dNpl(q)*q*LN10;
+      if (q >= qBdMin && q <= qBdMax) v += dNbd(q)*q*LN10;
+      return [Math.log10(q), v];
+    });
+
+    var ymax = 0;
+    pl.concat(bd).concat(total).forEach(function(p){ if (p[1] > ymax) ymax = p[1]; });
+
+    return { pl:pl, bd:bd, total:total, x0:Math.log10(qPlMin), x1:Math.log10(qBdMax), ymax:ymax, hostMass:hostMass };
+  }
+
+  /* ---------- Section 7 analog: posterior-draw statistics ---------- */
+  function percentile(arr, p){
+    var s = arr.slice().sort(function(a,b){ return a-b; });
+    var idx = (p/100)*(s.length-1);
+    var lo = Math.floor(idx), hi = Math.ceil(idx);
+    if (lo === hi) return s[lo];
+    var frac = idx - lo;
+    return s[lo]*(1-frac) + s[hi]*frac;
+  }
+
+  function simPoint(i, hostMass, frac, qMin, qMax, amin, amax, opacLim){
+    var A_pl_i = Math.exp(posterior.ln_A_p[i]);
+    var sigma_pl_i = Math.exp(posterior.ln_sigma_p[i]);
+    var mu_pl_i = posterior.mu_p[i];
+    var alpha_gp_i = posterior.alpha[i];
+    var gamma_i = posterior.gamma[i];
+    var A_bd_i = posterior.A_bd[i];
+
+    var scalePl = Math.exp(mu_pl_i);
+    var aPl = cumLn(amax, A_pl_i, sigma_pl_i, scalePl) - cumLn(amin, A_pl_i, sigma_pl_i, scalePl);
+
+    var qMaxPl = Math.min(qMax, 0.1);
+    var qPl;
+    if (alpha_gp_i !== 1){
+      qPl = Math.pow(hostMass, gamma_i) * (Math.pow(qMaxPl, 1-alpha_gp_i) - Math.pow(qMin, 1-alpha_gp_i)) / (1-alpha_gp_i);
+    } else {
+      qPl = Math.pow(hostMass, gamma_i) * Math.log(qMaxPl/qMin);
+    }
+    qPl = Math.max(qPl, 0);
+    var fyPlanet = aPl*qPl;
+
+    var aBdM   = cumLn(amax, A_bd_i, S_BD_M_LN,   SCALE_BD_M)   - cumLn(amin, A_bd_i, S_BD_M_LN,   SCALE_BD_M);
+    var aBdFgk = cumLn(amax, A_bd_i, S_BD_FGK_LN, SCALE_BD_FGK) - cumLn(amin, A_bd_i, S_BD_FGK_LN, SCALE_BD_FGK);
+    var aBdA   = cumLn(amax, A_bd_i, S_BD_A_LN,   SCALE_BD_A)   - cumLn(amin, A_bd_i, S_BD_A_LN,   SCALE_BD_A);
+
+    var qMinBd = Math.max(qMin, (opacLim*M_J)/hostMass);
+    var qBd = Math.max(qMax - qMinBd, 0);
+
+    var fyBd = qBd * (frac.m*aBdM + frac.fgk*aBdFgk + frac.a*aBdA);
+
+    return [fyPlanet, fyBd];
+  }
+
+  function computeStats(msMin, msMax, jupMin, jupMax, amin, amax){
+    var hostMass = (msMin + msMax) / 2;
+    var frac = overlapFrac(msMin, msMax, hostMass);
+    var qMinTotal = (jupMin*M_J)/hostMass;
+    var qMaxTotal = (jupMax*M_J)/hostMass;
+    var n = posterior.ln_A_p.length;
+    var plSamples = new Array(n), bdSamples = new Array(n);
+    for (var i=0;i<n;i++){
+      var fy = simPoint(i, hostMass, frac, qMinTotal, qMaxTotal, amin, amax, 3);
+      plSamples[i] = fy[0]; bdSamples[i] = fy[1];
+    }
+    var plMed = percentile(plSamples,50), plLo = plMed-percentile(plSamples,16), plHi = percentile(plSamples,84)-plMed;
+    var bdMed = percentile(bdSamples,50), bdLo = bdMed-percentile(bdSamples,16), bdHi = percentile(bdSamples,84)-bdMed;
+    return { pl:{med:plMed, lo:plLo, hi:plHi}, bd:{med:bdMed, lo:bdLo, hi:bdHi} };
+  }
+
+  /* ---------- submit ---------- */
+  var noteEl = document.getElementById("demo-note");
+
+  function setNote(html, isError){
+    noteEl.innerHTML = html;
+    noteEl.style.color = isError ? "#d9534f" : "";
+  }
+
+  document.getElementById("demo-submit").addEventListener("click", function(){
+    var ms = msRange.get();
+    var jup = jupRange.get();
+    var a = aRange.getDisplay();   /* au, not the slider's raw log10(au) value */
+    var amin = a[0], amax = a[1];
+
+    if (amin >= amax){
+      setNote("Minimum separation must be less than maximum separation.", true);
+      return;
+    }
+    if (!posterior){
+      setNote(posteriorError
+        ? "Couldn't load the posterior draws (" + posteriorError.message + "). If you're opening this page directly from disk, serve it over local HTTP instead."
+        : "Posterior draws are still loading — try again in a moment.", true);
+      return;
+    }
+
+    lastCurves = buildCurves(ms[0], ms[1], amin, amax);
+    lastCurves.jupMin = jup[0];
+    lastCurves.jupMax = jup[1];
+    drawPlot();
+
+    var stats = computeStats(ms[0], ms[1], jup[0], jup[1], amin, amax);
+
+    function fmt(s){
+      return s.med.toFixed(4) +
+        '<span class="errstack"><span>+' + s.hi.toFixed(4) + '</span><span>&minus;' + s.lo.toFixed(4) + '</span></span>';
+    }
+    document.getElementById("demo-pl-val").innerHTML = fmt(stats.pl);
+    document.getElementById("demo-bd-val").innerHTML = fmt(stats.bd);
+
+    var ySum = stats.pl.med + stats.bd.med;
+    var plPct = ySum > 0 ? (stats.pl.med / ySum) * 100 : 50;
+    document.getElementById("yield-pl").style.width = plPct + "%";
+    document.getElementById("yield-bd").style.width = (100 - plPct) + "%";
+
+    setNote("Mean and 68% CI are marginalized over " + posterior.ln_A_p.length +
+      " posterior draws from the fitted model; " +
+      "the curve above uses the posterior's maximum-likelihood values.", false);
+  });
+})();
+</script>
+</body>
+</html>
