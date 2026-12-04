@@ -36,7 +36,7 @@
 
         <!-- Site version toggle -->
         <div id="site-toggle">
-            <a id="experimental-toggle" href="experimental/index.html" class="button alt">Try the Experimental Site</a>
+            <a id="experimental-toggle" href="astro/index.html" class="button alt">Try the Experimental Site</a>
         </div>
 
         <!-- Copyright -->
@@ -49,7 +49,7 @@
             (function(){
                 var page = location.pathname.split('/').pop() || 'index.html';
                 var link = document.getElementById('experimental-toggle');
-                if (link) link.setAttribute('href', 'experimental/' + page);
+                if (link) link.setAttribute('href', 'astro/' + page);
             })();
         </script>
 

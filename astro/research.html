@@ -8,7 +8,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Karla:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Michroma&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -40,10 +40,10 @@
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--void);color:var(--ink);
-  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-family:"Karla",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
   font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-h1,h2,h3{font-family:"Space Grotesk","Inter",sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:0}
+h1,h2,h3{font-family:"Michroma","Karla",sans-serif;font-weight:400;line-height:1.3;letter-spacing:0;margin:0}
 img{max-width:100%;display:block}
 
 /* backdrop */
@@ -66,7 +66,7 @@ img{max-width:100%;display:block}
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line-soft);
 }
-#topbar .mark{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:.95rem;text-decoration:none;color:var(--ink)}
+#topbar .mark{font-family:"Figtree",sans-serif;font-weight:700;font-size:.95rem;text-decoration:none;color:var(--ink)}
 #topbar .mark span{color:var(--amber)}
 #topbar nav{display:flex;gap:clamp(.6rem,2vw,1.6rem);flex-wrap:wrap;min-width:0}
 #topbar nav a{
@@ -104,15 +104,20 @@ main{position:relative;z-index:10}
 }
 .pagehead p.lede{color:var(--ink-2);max-width:64ch;margin:1.1rem 0 0;font-size:1.03rem}
 
-/* key numbers */
-.stats{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem}
-.stat{
-  border:1px solid var(--line);border-radius:12px;background:var(--panel);
-  padding:.7rem 1rem;min-width:120px;
+/* key numbers — a flat ledger strip instead of rounded stat cards */
+.stats{
+  display:flex;flex-wrap:wrap;margin-top:1.8rem;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
 }
-.stat .v{font-family:"Space Grotesk",sans-serif;font-size:1.15rem;color:var(--ink)}
-.stat .v small{font-size:.72rem;color:var(--ink-3);font-weight:400}
-.stat .k{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:.15rem}
+.stat{
+  display:flex;flex-direction:column-reverse;
+  padding:.75rem 1.3rem;min-width:120px;
+  border-left:1px solid var(--line-soft);
+}
+.stat:first-child{border-left:none}
+.stat .v{font-family:"Michroma",sans-serif;font-weight:400;font-size:1rem;color:var(--ink)}
+.stat .v small{font-size:.64rem;color:var(--ink-3);font-weight:400;font-family:"Michroma",sans-serif}
+.stat .k{font-family:"Michroma",sans-serif;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.3rem}
 
 section.band{padding:clamp(2.5rem,6vh,4rem) 0}
 
@@ -141,7 +146,7 @@ section.band{padding:clamp(2.5rem,6vh,4rem) 0}
   background:rgba(255,255,255,.20);
   transition:background .3s,box-shadow .3s,transform .3s var(--ease);
 }
-.projnav .num{font-family:"JetBrains Mono",monospace;font-size:.68rem;color:var(--ink-3);margin-left:auto;opacity:.7}
+.projnav .num{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--ink-3);margin-left:auto;opacity:.7}
 .projnav a[aria-current="true"]{color:#fff;background:rgba(255,255,255,.06);border-color:var(--line)}
 .projnav a[aria-current="true"] .dot{background:var(--amber);box-shadow:0 0 12px -1px var(--amber);transform:scale(1.2)}
 
@@ -181,8 +186,8 @@ section.band{padding:clamp(2.5rem,6vh,4rem) 0}
    Spectrum viewer
    ============================================================ */
 .viz-root{
-  border:1px solid var(--line);border-radius:18px;
-  background:linear-gradient(180deg,rgba(10,13,30,.86),rgba(6,8,20,.92));
+  border-radius:18px;
+  background:transparent;
   padding:clamp(1rem,2.6vw,1.6rem);
 }
 .viz-head{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between;align-items:flex-start;margin-bottom:1.1rem}
@@ -193,7 +198,7 @@ section.band{padding:clamp(2.5rem,6vh,4rem) 0}
 .ctl-group{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .ctl-label{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-right:.15rem}
 .chip{
-  font-family:"Inter",sans-serif;font-size:.76rem;color:var(--ink-2);
+  font-family:"Karla",sans-serif;font-size:.76rem;color:var(--ink-2);
   border:1px solid var(--line);border-radius:999px;background:transparent;
   padding:.3rem .75rem;cursor:pointer;
   display:inline-flex;align-items:center;gap:.42rem;
@@ -221,9 +226,9 @@ section.band{padding:clamp(2.5rem,6vh,4rem) 0}
   min-width:168px;
 }
 .tip.on{opacity:1}
-.tip .lam{font-family:"Space Grotesk",sans-serif;color:#fff;font-size:.92rem;margin-bottom:.2rem}
+.tip .lam{font-family:"Figtree",sans-serif;color:#fff;font-size:.92rem;margin-bottom:.2rem}
 .tip .row{display:flex;justify-content:space-between;gap:1rem}
-.tip .row b{font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--ink)}
+.tip .row b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink)}
 .tip .unit{margin-top:.35rem;color:var(--ink-3);font-size:.68rem}
 .tip .band{margin-top:.4rem;padding-top:.35rem;border-top:1px solid var(--line-soft);color:var(--amber);font-size:.73rem}
 
@@ -235,10 +240,10 @@ section.band{padding:clamp(2.5rem,6vh,4rem) 0}
 
 table.dataview{
   width:100%;border-collapse:collapse;margin-top:1rem;font-size:.78rem;
-  font-family:"JetBrains Mono",monospace;color:var(--ink-2);
+  font-family:"IBM Plex Mono",monospace;color:var(--ink-2);
 }
 table.dataview th,table.dataview td{padding:.35rem .6rem;border-bottom:1px solid var(--line-soft);text-align:right}
-table.dataview th{color:var(--ink-3);font-weight:500;text-align:right;font-family:"Inter",sans-serif;letter-spacing:.06em;font-size:.72rem}
+table.dataview th{color:var(--ink-3);font-weight:500;text-align:right;font-family:"Karla",sans-serif;letter-spacing:.06em;font-size:.72rem}
 table.dataview th:first-child,table.dataview td:first-child{text-align:left}
 .tablebox{max-height:320px;overflow:auto;border:1px solid var(--line-soft);border-radius:12px;padding:0 .6rem .4rem;margin-top:1rem}
 .tablebox[hidden]{display:none}
@@ -249,7 +254,7 @@ table.dataview th:first-child,table.dataview td:first-child{text-align:left}
 .rangegrid{display:grid;gap:1.3rem;margin-bottom:1.1rem}
 .rangerow-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
 .rangerow-head .ctl-label{margin:0}
-.rangeval{font-family:"JetBrains Mono",monospace;font-size:.76rem;color:var(--ink-2)}
+.rangeval{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--ink-2)}
 .dualslider{position:relative;height:28px}
 .dualslider .track{position:absolute;left:0;right:0;top:50%;height:4px;border-radius:2px;background:rgba(255,255,255,.14);transform:translateY(-50%)}
 .dualslider .track-fill{position:absolute;top:50%;height:4px;border-radius:2px;background:var(--amber);transform:translateY(-50%)}
@@ -273,26 +278,34 @@ table.dataview th:first-child,table.dataview td:first-child{text-align:left}
 .numrow label{display:flex;align-items:center;gap:.5rem;font-size:.74rem;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
 .numrow input[type=number]{
   width:88px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;
-  color:var(--ink);font-family:"JetBrains Mono",monospace;font-size:.82rem;padding:.3rem .5rem;
+  color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:.82rem;padding:.3rem .5rem;
 }
 .numrow input[type=number]:focus{outline:2px solid var(--amber);outline-offset:1px}
 .submit-row{display:flex;justify-content:flex-end;margin-top:.4rem}
 .btn-submit{
-  font-family:"Space Grotesk",sans-serif;font-size:.86rem;font-weight:600;color:#04050d;
+  font-family:"Figtree",sans-serif;font-size:.86rem;font-weight:700;color:#04050d;
   background:linear-gradient(100deg,var(--amber),#ffd9a8);border:none;border-radius:999px;
   padding:.6rem 1.5rem;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s;
 }
 .btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(255,179,92,.6)}
 .btn-submit:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.result-stats{display:flex;flex-wrap:wrap;gap:.9rem;margin:1.3rem 0}
-.result-stat{
-  flex:1 1 220px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
-  padding:.9rem 1.1rem;
+/* a single bar whose orange/blue split reflects the gas-giant:brown-dwarf ratio */
+.yield-bar{display:flex;height:3px;overflow:hidden;margin-top:1.3rem}
+.yield-bar .seg{height:100%}
+.yield-bar .seg.pl{background:var(--amber);width:50%}
+.yield-bar .seg.bd{background:var(--cyan);width:50%}
+
+.result-stats{
+  display:flex;flex-wrap:wrap;margin:0 0 1.3rem;
+  border-bottom:1px solid var(--line);
 }
-.result-stat .k{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.4rem}
-.result-stat .v{font-family:"JetBrains Mono",monospace;font-size:1.3rem;color:var(--ink);display:flex;align-items:center}
-.result-stat.pl{background:linear-gradient(100deg,rgba(255,179,92,.28),rgba(255,217,168,.22));border-color:rgba(255,179,92,.4)}
-.result-stat.bd{background:linear-gradient(100deg,rgba(127,215,255,.28),rgba(205,238,255,.22));border-color:rgba(127,215,255,.4)}
+.result-stat{
+  flex:1 1 220px;padding:.9rem 1.3rem;
+  border-left:1px solid var(--line-soft);
+}
+.result-stat:first-child{border-left:none}
+.result-stat .k{font-family:"Michroma",sans-serif;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.5rem}
+.result-stat .v{font-family:"Michroma",sans-serif;font-weight:400;font-size:1.15rem;color:var(--ink);display:flex;align-items:center}
 /* +/- stacked directly on top of each other, immediately after the median */
 .errstack{display:inline-flex;flex-direction:column;justify-content:center;margin-left:.3em;font-size:.56em;line-height:1.15;color:var(--ink-3)}
 .errstack span{display:block}
@@ -334,10 +347,23 @@ footer{
   .layout{grid-template-columns:minmax(0,1fr);gap:1rem}
   .projnav{
     position:sticky;top:var(--topbar-h,56px);z-index:30;
+    background:transparent;
+    padding:.55rem 0;margin-bottom:.5rem;
+  }
+  /* the bar itself stays only as wide as .wrap, so the pinned backdrop is a
+     full-bleed pseudo-element behind it rather than the element's own background */
+  .projnav::before{
+    content:"";
+    position:absolute;top:0;bottom:0;left:50%;width:100vw;
+    transform:translateX(-50%);
+    background:transparent;border-bottom:1px solid transparent;
+    transition:background .25s,border-color .25s;
+    z-index:-1;
+  }
+  .projnav.pinned::before{
     background:rgba(4,5,13,.88);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line-soft);
-    padding:.55rem 0;margin-bottom:.5rem;
+    border-bottom-color:var(--line-soft);
   }
   .projnav h2{display:none}
   .projnav ol{grid-auto-flow:column;justify-content:start;gap:.45rem;overflow-x:auto;scrollbar-width:none}
@@ -396,18 +422,24 @@ footer{
 
       <!-- ===================== PROJECT 01 ===================== -->
       <section class="project" id="ross458c" aria-labelledby="ross458c-title">
-        <h2 class="title" id="ross458c-title">Ross 458 C: <em>Gas Giant or Brown Dwarf?</em></h2>
-        <p class="lede">
-          Ross&nbsp;458&nbsp;C is a widely separated planetary-mass companion, 1100&nbsp;AU from its host binary
-          Ross&nbsp;458&nbsp;AB. Its composition is a record of where and how it formed &mdash; so we measured it.
-        </p>
-
-        <div class="stats">
-          <div class="stat"><div class="v">1100 <small>AU</small></div><div class="k">Separation</div></div>
-          <div class="stat"><div class="v">0.6 <small>M<sub>&#9737;</sub></small></div><div class="k">Primary mass</div></div>
-          <div class="stat"><div class="v">8.2 <small>M<sub>J</sub></small></div><div class="k">Companion mass</div></div>
-          <!-- <div class="stat"><div class="v" id="stat-bins">9,199</div><div class="k">Spectral bins</div></div> -->
+        <h2 class="title" id="ross458c-title">Ross 458 C</h2>
+        <div class="prose">
+          <p>
+            Ross&nbsp;458&nbsp;C is a widely separated planetary mass companion at a distance of 1100 AU from its host
+										binary, Ross&nbsp;458&nbsp;AB. We obtained high-resolution (R∼2700) emission spectra of Ross&nbsp;458&nbsp;C with JWST NIRSpec
+										Fixed Slit in F070LP, F100LP, and F170LP filters. We fit these spectra to the <strong>Sonora Bobcat</strong>, <strong>Sonora
+										Elf Owl</strong>, and <strong>ExoREM</strong> forward models, and we retrieved atmospheric properties using the <strong>POSEIDON</strong>
+										retrieval code. The forward model grids preferred enhanced metallicity relative to the host, while the
+										retrieval preferred a metallicity consistent with the host within 1σ. The retrieval provided a much better
+										fit to the spectrum, so we inferred that Ross&nbsp;458&nbsp;C likely formed through fragmentation of the molecular 
+										cloud that formed its host.
+          </p>
+          <p style="margin-top:1.6rem">
+            <a href="https://ui.adsabs.harvard.edu/abs/2025arXiv250922803M/abstract" target="_blank" rel="noopener noreferrer">Read the paper &mdash; ApJ, November 2025</a>
+          </p>
         </div>
+
+        
 
         <div class="subsection">
   <!-- ===================== SPECTRUM ===================== -->
@@ -421,8 +453,11 @@ footer{
           </p>
         </div>
         <div class="stats" style="margin-top:0">
-          <div class="stat"><div class="v" id="stat-res">R &asymp; 2700</div><div class="k">Resolving power</div></div>
-          <div class="stat"><div class="v">0.81&ndash;3.13 <small>&micro;m</small></div><div class="k">Wavelength coverage</div></div>
+          <div class="stat"><div class="v">1100 <small>AU</small></div><div class="k">Separation</div></div>
+          <div class="stat"><div class="v">0.6 <small>M<sub>&#9737;</sub></small></div><div class="k">Primary mass</div></div>
+          <div class="stat"><div class="v">8.2 <small>M<sub>J</sub></small></div><div class="k">Companion mass</div></div>
+          <!-- <div class="stat"><div class="v" id="stat-bins">9,199</div><div class="k">Spectral bins</div></div> -->
+          
         </div>
       </div>
 
@@ -498,53 +533,22 @@ footer{
         </div>
 
         <div class="subsection">
-    <div class="split">
-      <div class="prose">
-        <h2 style="font-size:clamp(1.3rem,3vw,1.8rem);margin-bottom:1rem">What the spectrum told us</h2>
-        <p>
-          We obtained high-resolution (R&nbsp;&sim;&nbsp;2700) emission spectra of Ross&nbsp;458&nbsp;C with JWST NIRSpec
-          Fixed Slit in the F070LP, F100LP, and F170LP filters.
-        </p>
-        <p>
-          We fit these spectra to the <strong>Sonora Bobcat</strong>, <strong>Sonora Elf Owl</strong>, and
-          <strong>ExoREM</strong> forward models, and retrieved atmospheric properties using the
-          <strong>POSEIDON</strong> retrieval code. The forward model grids preferred enhanced metallicity relative to
-          the host, while the retrieval preferred a metallicity consistent with the host within 1&sigma;.
-        </p>
-        <p>
-          The retrieval provided a much better fit to the spectrum, so we inferred that Ross&nbsp;458&nbsp;C likely
-          formed through fragmentation of the molecular cloud that formed its host &mdash; more like a star that came
-          out small than a planet built in a disk.
-        </p>
-        <p style="margin-top:1.6rem">
-          <a href="https://ui.adsabs.harvard.edu/abs/2025arXiv250922803M/abstract" target="_blank" rel="noopener noreferrer">Read the paper &mdash; ApJ, November 2025</a>
-        </p>
-      </div>
-      <!-- <figure class="figure" style="margin:0">
-        <img src="../figures/Ross458c.png" alt="Ross 458 C spectrum with model fits" />
-        <figcaption>Observed spectrum with forward-model and retrieval fits, from the paper.</figcaption>
-      </figure> -->
-    </div>
+    
         </div>
       </section>
 
       <!-- ===================== PROJECT 02 ===================== -->
       <section class="project" id="demographics" aria-labelledby="demographics-title">
         <h2 class="title" id="demographics-title">Demographic Model</h2>
-        <p class="lede">
-          A companion population model fit to the orbital separations and mass ratios of gas giants and
-          brown dwarfs, giving the expected number of each per star as a function of host mass, companion
-          mass, and orbital separation.
-        </p>
-
         <div class="subsection">
           <div class="prose">
             <p>
-              The model treats gas giants and brown dwarfs as two overlapping populations: a log-normal
-              distribution in orbital separation for each, paired with a power-law mass-ratio distribution
-              for giant planets (and a flat one for brown dwarfs, which we treat as an extension of the
-              stellar companion population). The brown dwarf orbital separation parameters are fixed for each
-              spectral type to literature values.
+              Companions to stars form through two main channels: bottom-up core accretion and top-down gravitational collapse.
+              Core accretion is thought to be the dominant process for close-in, low-mass companions, while gravitational collapse 
+              is thought to dominate for wide-separation, high-mass companions. However, these two populations overlap in both mass
+              and separation, so any model of companion demographics must account for both populations simultaneously. We fit a 
+              two-component model to 49 previously published occurrence rates as a function of host mass, companion mass, and orbital 
+              separation, and we can the resulting posterior to compute the expected number of gas giants and brown dwarfs per star in any given range.
             </p>
           </div>
         </div>
@@ -616,6 +620,10 @@ footer{
               <button class="btn-submit" id="demo-submit">Submit</button>
             </div>
 
+            <div class="yield-bar" id="yield-bar">
+              <span class="seg pl" id="yield-pl"></span>
+              <span class="seg bd" id="yield-bd"></span>
+            </div>
             <div class="result-stats">
               <div class="result-stat pl">
                 <div class="k">Gas Giants / Star</div>
@@ -625,6 +633,12 @@ footer{
                 <div class="k">Brown Dwarfs / Star</div>
                 <div class="v" id="demo-bd-val">&mdash;</div>
               </div>
+            </div>
+
+            <div class="ctl-group" role="radiogroup" aria-label="X axis quantity" style="margin-bottom:.6rem">
+              <span class="ctl-label">X axis</span>
+              <button class="chip sm" data-xmode="q" role="radio" aria-checked="true">log(q)</button>
+              <button class="chip sm" data-xmode="mass" role="radio" aria-checked="false">Companion mass</button>
             </div>
 
             <div class="plotwrap" id="demoplotwrap" style="aspect-ratio:16/8;min-height:280px">
@@ -747,6 +761,14 @@ footer{
     /* at the very bottom, the final section is what you are looking at */
     if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) active = sections.length - 1;
     setActive(active);
+
+    /* the mobile projnav bar is only "pinned" once it has actually stuck to
+       the top — i.e. its own top edge has reached the sticky offset, not
+       just whenever it happens to be sticky-positioned at the page's start */
+    if (navEl){
+      var stuck = navEl.getBoundingClientRect().top <= parseFloat(getComputedStyle(navEl).top || 0) + 0.5;
+      navEl.classList.toggle("pinned", stuck && window.scrollY > 0);
+    }
   }
   addEventListener("scroll", function(){
     if (!ticking){ ticking = true; requestAnimationFrame(spy); }
@@ -921,6 +943,8 @@ footer{
     autoY();
     var g = pctx;
     g.clearRect(0,0,W,H);
+    g.fillStyle = "#000";
+    g.fillRect(PAD.l, PAD.t, W-PAD.l-PAD.r, H-PAD.t-PAD.b);
 
     var inkFaint = "rgba(255,255,255,.07)",
         ink3 = "#7d86a4";
@@ -940,7 +964,7 @@ footer{
         g.moveTo(b-.5,PAD.t); g.lineTo(b-.5,H-PAD.b); g.stroke();
         if (b - a > 34){
           g.fillStyle = "rgba(255,179,92,.85)";
-          g.font = '500 11px "Space Grotesk", sans-serif';
+          g.font = '700 11px "Figtree", sans-serif';
           g.textAlign = "center";
           g.fillText(B.label, (a+b)/2, PAD.t + 13);
         }
@@ -957,15 +981,13 @@ footer{
     yt.forEach(function(t){ var p = Math.round(sy(t))+.5; g.moveTo(PAD.l, p); g.lineTo(W-PAD.r, p); });
     g.stroke();
 
-    /* axes */
+    /* axes — full border on all four sides of the plot area */
     g.strokeStyle = "rgba(255,255,255,.16)";
-    g.beginPath();
-    g.moveTo(PAD.l+.5, PAD.t); g.lineTo(PAD.l+.5, H-PAD.b+.5); g.lineTo(W-PAD.r, H-PAD.b+.5);
-    g.stroke();
+    g.strokeRect(PAD.l+.5, PAD.t+.5, W-PAD.l-PAD.r-1, H-PAD.t-PAD.b-1);
 
     /* tick labels */
     g.fillStyle = ink3;
-    g.font = '400 11px "Inter", sans-serif';
+    g.font = '400 11px "Karla", sans-serif';
     var xd = decimalsFor(xt.step), yd = decimalsFor(yt.step);
     g.textAlign = "center"; g.textBaseline = "top";
     xt.forEach(function(t){ g.fillText(t.toFixed(xd), sx(t), H-PAD.b+8); });
@@ -975,7 +997,7 @@ footer{
     /* axis titles */
     g.textAlign = "center"; g.textBaseline = "alphabetic";
     g.fillStyle = "#b9c0d8";
-    g.font = '400 11.5px "Inter", sans-serif';
+    g.font = '400 11.5px "Karla", sans-serif';
     g.fillText("Wavelength (µm)", (PAD.l + W - PAD.r)/2, H - 8);
     g.save();
     g.translate(14, (PAD.t + H - PAD.b)/2);
@@ -1495,6 +1517,7 @@ footer{
   var PAD = {l:58, r:16, t:16, b:40};
   var W=0, H=0, dpr=1;
   var lastCurves = null;   /* set by compute(); redrawn on resize */
+  var xMode = "q";         /* "q" (mass ratio) or "mass" (planet mass in M_J) */
 
   function resizePlot(){
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -1518,59 +1541,148 @@ footer{
     var g = pctx;
     g.clearRect(0,0,W,H);
     if (W < 10 || H < 10) return;
+    g.fillStyle = "#000";
+    g.fillRect(PAD.l, PAD.t, W-PAD.l-PAD.r, H-PAD.t-PAD.b);
+    g.strokeStyle = "rgba(255,255,255,.16)";
+    g.strokeRect(PAD.l+.5, PAD.t+.5, W-PAD.l-PAD.r-1, H-PAD.t-PAD.b-1);
 
     if (!lastCurves){
-      g.fillStyle = "#7d86a4"; g.font = '400 13px "Inter", sans-serif';
+      g.fillStyle = "#7d86a4"; g.font = '400 13px "Karla", sans-serif';
       g.textAlign = "center"; g.textBaseline = "middle";
       g.fillText("Press Submit to compute the frequency distribution.", W/2, H/2);
       return;
     }
 
     var c = lastCurves;
-    var x0 = c.x0, x1 = c.x1, y0 = 0, y1 = c.ymax * 1.08 || 1;
+    /* mass-mode just shifts log(q) by a constant: log(M_planet/M_J) = log(q) + log(hostMass/M_J).
+       dN/dlog(x) is unchanged by a constant shift of x, so the curves themselves don't need
+       recomputing — only the x positions and axis labels do. */
+    var offset = xMode === "mass" ? Math.log10(c.hostMass / M_J) : 0;
+    var x0 = c.x0 + offset, x1 = c.x1 + offset, y0 = 0, y1 = c.ymax * 1.08 || 1;
+
+    /* x-axis ticks: in q-mode, evenly spaced in log(q) and labeled with the log value;
+       in mass-mode, the axis stays log-spaced but ticks land on "nice" values (1, 2, 5
+       times a power of ten) and are labeled with the actual mass in M_J. */
+    var xTicks;
+    if (xMode === "mass"){
+      xTicks = [];
+      var nMin = Math.floor(x0), nMax = Math.ceil(x1);
+      for (var n=nMin; n<=nMax; n++){
+        [1,2,5].forEach(function(m){
+          var lv = n + Math.log10(m);
+          if (lv >= x0-1e-9 && lv <= x1+1e-9){
+            var val = m*Math.pow(10,n);
+            xTicks.push({t:lv, label: val.toFixed(n<0 ? -n : 0)});
+          }
+        });
+      }
+      xTicks.sort(function(p,q){ return p.t-q.t; });
+    } else {
+      var xTickStep = 0.5;
+      var xTickStart = Math.ceil(x0/xTickStep)*xTickStep;
+      xTicks = [];
+      for (var t=xTickStart; t<=x1+1e-6; t+=xTickStep) xTicks.push({t:t, label:t.toFixed(1)});
+    }
 
     g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1;
     g.beginPath();
-    for (var t=Math.ceil(x0); t<=x1+1e-6; t+=0.5){ var p=Math.round(sx(t,x0,x1))+.5; g.moveTo(p,PAD.t); g.lineTo(p,H-PAD.b); }
+    xTicks.forEach(function(tk){ var p=Math.round(sx(tk.t,x0,x1))+.5; g.moveTo(p,PAD.t); g.lineTo(p,H-PAD.b); });
     var ystep = y1/5 || 1;
     for (var u=0; u<=y1+1e-9; u+=ystep){ var q=Math.round(sy(u,y0,y1))+.5; g.moveTo(PAD.l,q); g.lineTo(W-PAD.r,q); }
     g.stroke();
 
-    g.strokeStyle = "rgba(255,255,255,.16)";
-    g.beginPath();
-    g.moveTo(PAD.l+.5,PAD.t); g.lineTo(PAD.l+.5,H-PAD.b+.5); g.lineTo(W-PAD.r,H-PAD.b+.5);
-    g.stroke();
+    /* gray vspan marking the requested companion-mass range. c.jupMin/jupMax are
+       always in M_J; in q-mode convert to mass ratio via the same q = M_C/M_host
+       relation used elsewhere, in mass-mode they're already log(M_C/M_J) directly
+       (no extra offset — x0/x1 above already include it). */
+    if (c.jupMin != null){
+      var spanLo = xMode === "mass" ? Math.log10(c.jupMin) : Math.log10(c.jupMin*M_J/c.hostMass);
+      var spanHi = xMode === "mass" ? Math.log10(c.jupMax) : Math.log10(c.jupMax*M_J/c.hostMass);
+      var spanX0 = sx(spanLo,x0,x1), spanX1 = sx(spanHi,x0,x1);
+      var clipL = Math.max(PAD.l, Math.min(spanX0,spanX1));
+      var clipR = Math.min(W-PAD.r, Math.max(spanX0,spanX1));
+      if (clipR > clipL){
+        g.fillStyle = "rgba(255,255,255,.12)";
+        g.fillRect(clipL, PAD.t, clipR-clipL, H-PAD.t-PAD.b);
+      }
+    }
 
-    g.fillStyle = "#b9c0d8"; g.font = '400 11.5px "Inter", sans-serif';
-    g.textAlign = "center"; g.textBaseline = "alphabetic";
-    g.fillText("log(q)", (PAD.l+W-PAD.r)/2, H-8);
+    /* x-axis tick numbers */
+    g.fillStyle = "#7d86a4"; g.font = '400 10px "Karla", sans-serif';
+    g.textAlign = "center"; g.textBaseline = "top";
+    xTicks.forEach(function(tk){
+      g.fillText(tk.label, sx(tk.t,x0,x1), H-PAD.b+6);
+    });
+
+    /* "planet" as a true subscript, drawn manually: canvas text has no <sub> support,
+       and relying on Unicode subscript-letter glyphs (ₚₗₐₙₑₜ) breaks whenever the active
+       font is missing some of those codepoints — some letters then fall back to a
+       different font with mismatched size/baseline, landing as a subscript of the subscript. */
+    var labelFont = '400 11.5px "Karla", sans-serif';
+    var subFont = '400 8.5px "Karla", sans-serif';
+    /* segs: [text, isSub] pairs, drawn left-to-right and centered on cx as a whole */
+    function fillLabelSegs(segs, cx, y){
+      var widths = segs.map(function(s){ g.font = s[1] ? subFont : labelFont; return g.measureText(s[0]).width; });
+      var total = widths.reduce(function(a,b){ return a+b; }, 0);
+      var x = cx - total/2;
+      g.textAlign = "left";
+      segs.forEach(function(s,i){
+        g.font = s[1] ? subFont : labelFont;
+        g.fillText(s[0], x, s[1] ? y+2 : y);
+        x += widths[i];
+      });
+    }
+
+    g.fillStyle = "#b9c0d8";
+    g.textBaseline = "alphabetic";
+    if (xMode === "mass"){
+      fillLabelSegs([["M",false],["C",true],[" / M",false],["J",true]], (PAD.l+W-PAD.r)/2, H-8);
+    } else {
+      g.font = labelFont; g.textAlign = "center";
+      g.fillText("log(q)", (PAD.l+W-PAD.r)/2, H-8);
+    }
     g.save(); g.translate(14, (PAD.t+H-PAD.b)/2); g.rotate(-Math.PI/2);
-    g.fillText("dN / dlog(q)", 0, 0); g.restore();
+    if (xMode === "mass"){
+      fillLabelSegs([["dN / dlog(M",false],["C",true],[")",false]], 0, 0);
+    } else {
+      g.font = labelFont; g.textAlign = "center";
+      g.fillText("dN / dlog(q)", 0, 0);
+    }
+    g.restore();
 
-    function drawCurve(pts, color){
+    function drawCurve(pts, color, width){
       g.beginPath();
       var started = false;
       for (var i=0;i<pts.length;i++){
-        var xv = pts[i][0], yv = pts[i][1];
+        var xv = pts[i][0] + offset, yv = pts[i][1];
         if (yv <= 0){ started = false; continue; }
         var px = sx(xv,x0,x1), py = sy(yv,y0,y1);
         if (!started){ g.moveTo(px,py); started = true; } else g.lineTo(px,py);
       }
-      g.strokeStyle = color; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+      g.strokeStyle = color; g.lineWidth = width; g.lineJoin = "round"; g.stroke();
     }
 
-    drawCurve(c.pl, "#d9534f");
-    drawCurve(c.bd, "#3987e5");
-    drawCurve(c.total, "#ffb35c");
+    drawCurve(c.pl, "#ffb35c", 2.5);
+    drawCurve(c.bd, "#3987e5", 2.5);
+    drawCurve(c.total, "#fff", 1.5);
 
-    g.font = '400 11px "Inter", sans-serif'; g.textAlign = "left"; g.textBaseline = "alphabetic";
-    [["Giant planets","#d9534f"],["Brown dwarfs","#3987e5"],["Total","#ffb35c"]].forEach(function(e,i){
+    g.font = '400 11px "Karla", sans-serif'; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    [["Giant planets","#ffb35c"],["Brown dwarfs","#3987e5"],["Total","#fff"]].forEach(function(e,i){
       g.fillStyle = e[1];
       g.fillRect(PAD.l + 8, PAD.t + 6 + i*16, 10, 3);
       g.fillStyle = "#b9c0d8";
       g.fillText(e[0], PAD.l + 24, PAD.t + 12 + i*16);
     });
   }
+
+  document.querySelectorAll("[data-xmode]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-xmode]").forEach(function(o){ o.setAttribute("aria-checked","false"); });
+      b.setAttribute("aria-checked","true");
+      xMode = b.dataset.xmode;
+      drawPlot();
+    });
+  });
 
   addEventListener("resize", resizePlot, {passive:true});
   resizePlot();
@@ -1609,7 +1721,7 @@ footer{
     var ymax = 0;
     pl.concat(bd).concat(total).forEach(function(p){ if (p[1] > ymax) ymax = p[1]; });
 
-    return { pl:pl, bd:bd, total:total, x0:Math.log10(qPlMin), x1:Math.log10(qBdMax), ymax:ymax };
+    return { pl:pl, bd:bd, total:total, x0:Math.log10(qPlMin), x1:Math.log10(qBdMax), ymax:ymax, hostMass:hostMass };
   }
 
   /* ---------- Section 7 analog: posterior-draw statistics ---------- */
@@ -1697,6 +1809,8 @@ footer{
     }
 
     lastCurves = buildCurves(ms[0], ms[1], amin, amax);
+    lastCurves.jupMin = jup[0];
+    lastCurves.jupMax = jup[1];
     drawPlot();
 
     var stats = computeStats(ms[0], ms[1], jup[0], jup[1], amin, amax);
@@ -1707,6 +1821,11 @@ footer{
     }
     document.getElementById("demo-pl-val").innerHTML = fmt(stats.pl);
     document.getElementById("demo-bd-val").innerHTML = fmt(stats.bd);
+
+    var ySum = stats.pl.med + stats.bd.med;
+    var plPct = ySum > 0 ? (stats.pl.med / ySum) * 100 : 50;
+    document.getElementById("yield-pl").style.width = plPct + "%";
+    document.getElementById("yield-bd").style.width = (100 - plPct) + "%";
 
     setNote("Mean and 68% CI are marginalized over " + posterior.ln_A_p.length +
       " posterior draws from the fitted model; " +
